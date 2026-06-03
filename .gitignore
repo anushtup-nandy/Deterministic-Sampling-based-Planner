@@ -1,0 +1,29 @@
+# Build
+build/
+cmake-build-*/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Session logs (local only)
+logs/
+
+# Docs (generated / local drafts)
+docs/
+CLAUDE.md
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+
+# Compiled objects
+*.o
+*.a
+*.so
+*.dylib
