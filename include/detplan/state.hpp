@@ -17,4 +17,4 @@ struct Bounds{
   std::vector<double> low;
   std::vector<double> high;
 };
-}
+} // namespace detplan
