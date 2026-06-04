@@ -4,7 +4,6 @@
 #include <functional>
 
 namespace detplan {
-
-using ValidityFn = std::function<bool(const State&)>;
-using MotionValidityFn  = std::function<bool(const State&, const State&)>;
+  using ValidityFn = std::function<bool(const State&)>;
+  using MotionValidityFn  = std::function<bool(const State&, const State&)>;
 }
