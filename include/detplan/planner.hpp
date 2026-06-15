@@ -19,8 +19,8 @@ enum class Status : std::uint8_t {
 struct PlannerParams { 
   std::uint64_t seed = 42;
   double position_quantum = 1e-3; // meters 
-  double angle_quantum = 1e-3 // radians 
-  std::size_t max_sampleas = 10000; 
+  double angle_quantum = 1e-3; // radians
+  std::size_t max_samples = 10000;
   double goal_bias = 0.05;
   double step_size = 0.1;
   double connection_gamma = 2.0; // D-PRM* radius scaling
@@ -55,5 +55,5 @@ public:
   const MotionValidityFn&  is_motion_valid,
   const PlannerParams& params 
   ) = 0; 
-}
+};
 }

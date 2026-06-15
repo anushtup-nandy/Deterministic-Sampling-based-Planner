@@ -21,6 +21,10 @@ void append_le64(std::vector<std::uint8_t>& buf, std::uint64_t val) {
   }
 }
 
+void append_le64(std::vector<std::uint8_t> &buf, std::int64_t val){
+  append_le64(buf, static_cast<std::uint64_t>(val));
+}
+
 std::uint64_t compute_input_digest(std::uint64_t space_id,
                                    const State& start, const State& goal,
                                    std::uint64_t env_hash, std::uint64_t seed,
