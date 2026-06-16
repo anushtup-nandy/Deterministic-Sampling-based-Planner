@@ -4,7 +4,7 @@ add_library(detplan STATIC
     prng/uniform_real.cpp
 
     # Sampling.
-    # sampling/halton.cpp        # TODO
+    sampling/halton.cpp
     # sampling/sobol.cpp         # TODO
 
     # Nearest-neighbour.

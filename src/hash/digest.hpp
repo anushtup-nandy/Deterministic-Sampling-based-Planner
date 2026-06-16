@@ -7,7 +7,7 @@
 
 namespace detplan::hash {
 
-// FNV-1a over a byte buffer. (std::span would need C++20; we are C++17.)
+// FNV-1a over a byte buffer. 
 std::uint64_t fnv1a(const std::vector<std::uint8_t>& data);
 
 void append_le64(std::vector<std::uint8_t>& buf, std::uint64_t val);
