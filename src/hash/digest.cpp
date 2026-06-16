@@ -4,7 +4,7 @@
 
 namespace detplan::hash {
 
-std::uint64_t fnv1a(std::span<const std::uint8_t> data){
+std::uint64_t fnv1a(const std::vector<std::uint8_t>& data){
   std::uint64_t h = 0xcbf29ce484222325ULL;
   for (auto byte: data)
   {

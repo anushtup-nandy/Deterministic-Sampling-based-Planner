@@ -4,11 +4,11 @@
 #include <detplan/planner.hpp>
 #include <cstdint>
 #include <vector>
-#include <span>
 
 namespace detplan::hash {
 
-std::uint64_t fnv1a(std::span<const std::uint8_t> data);
+// FNV-1a over a byte buffer. (std::span would need C++20; we are C++17.)
+std::uint64_t fnv1a(const std::vector<std::uint8_t>& data);
 
 void append_le64(std::vector<std::uint8_t>& buf, std::uint64_t val);
 void append_le64(std::vector<std::uint8_t>& buf, std::int64_t val);
