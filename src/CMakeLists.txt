@@ -16,7 +16,7 @@ add_library(detplan STATIC
 
     # Planners.
     planners/rrt_connect.cpp
-    # planners/dprm_star.cpp     # TODO
+    planners/dprm_star.cpp
 
     # Hashing — quantisation + digests.
     hash/quantise.cpp
