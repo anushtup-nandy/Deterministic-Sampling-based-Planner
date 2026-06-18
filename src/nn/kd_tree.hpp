@@ -33,8 +33,12 @@ public:
   // Insert a point; returns the node_index assigned
   std::size_t insert(const State& point);
 
-  // Nearest neighbour to `query`. Returns false iff the tree is empty.
+  // Nearest neighbour
   bool nearest(const State& query, Neighbour& out) const;
+
+  // All neighbours within Euclidean radius
+  std::size_t within_radius(const State& query, double radius,
+                            std::vector<Neighbour>& out) const;
 
   std::size_t size() const { return nodes_.size(); }
   bool        empty() const { return nodes_.empty(); }
@@ -51,6 +55,11 @@ private:
   // Recursive NN search
   void search(std::size_t node, const State& query, std::size_t depth,
               std::size_t& best_index, double& best_sq) const;
+
+  // Recursive radius search
+  void search_radius(std::size_t node, const State& query, std::size_t depth,
+                     double radius_sq,
+                     std::vector<Neighbour>& hits) const;
 
   double dist_sq(const State& a, const State& b) const;
 
