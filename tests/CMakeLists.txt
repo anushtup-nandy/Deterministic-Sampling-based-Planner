@@ -1,0 +1,28 @@
+include(FetchContent)
+
+FetchContent_Declare(
+    googletest
+    GIT_REPOSITORY https://github.com/google/googletest.git
+    GIT_TAG        v1.14.0
+)
+# Don't override the parent project's compiler/runtime settings.
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
+
+# Each test links the library + gtest. Concrete classes 
+function(detplan_add_test name)
+    add_executable(${name} ${name}.cpp)
+    target_link_libraries(${name} PRIVATE detplan GTest::gtest_main)
+    target_include_directories(${name} PRIVATE ${PROJECT_SOURCE_DIR}/src)
+    add_test(NAME ${name} COMMAND ${name})
+endfunction()
+
+detplan_add_test(test_headline_property)
+detplan_add_test(test_kd_tree_radius)
+detplan_add_test(test_kd_tree_so2)
+detplan_add_test(test_dprm_star)
+detplan_add_test(test_se2_space)
+detplan_add_test(test_metamorphic)
+detplan_add_test(test_golden_master)
+detplan_add_test(test_prng_portability)
+detplan_add_test(test_halton_determinism)
