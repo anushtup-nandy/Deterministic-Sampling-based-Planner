@@ -48,18 +48,19 @@ PlanResult RRTConnect::solve(
     const ValidityFn&       is_valid,
     const MotionValidityFn& is_motion_valid,
     const PlannerParams&    params) {
-  const std::size_t dim = space.dim();
+  const std::size_t dim       = space.dim();
+  const std::size_t angle_idx = space.angle_start_index();
 
   PlanResult result;
 
   result.input_digest = hash::compute_input_digest(
       space.id(), start, goal, /*env_hash=*/0, params.seed,
-      params.position_quantum, params.angle_quantum, dim);
+      params.position_quantum, params.angle_quantum, angle_idx);
 
   const auto finish = [&](Status status) -> PlanResult {
     result.status = status;
     result.solution_digest = hash::compute_solution_digest(
-        result.path, params.position_quantum, params.angle_quantum, dim);
+        result.path, params.position_quantum, params.angle_quantum, angle_idx);
     return result;
   };
 

@@ -21,6 +21,9 @@ public:
   virtual State interpolate(const State& a, const State& b, double t) const = 0;
   virtual void enforce_bounds(State& s) const = 0;
   virtual std::uint64_t id() const = 0;
+
+  // Index of the first angular component. Components [angle_start_index, dim)
+  virtual std::size_t angle_start_index() const { return dim(); }
 };
 
 }

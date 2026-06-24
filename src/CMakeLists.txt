@@ -12,7 +12,7 @@ add_library(detplan STATIC
 
     # State spaces.
     spaces/real_vector_space.cpp
-    # spaces/se2_space.cpp       # TODO
+    spaces/se2_space.cpp
 
     # Planners.
     planners/rrt_connect.cpp
