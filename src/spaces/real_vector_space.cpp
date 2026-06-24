@@ -1,4 +1,4 @@
-#include "real_vector_space.hpp"
+#include <detplan/real_vector_space.hpp>
 #include <cmath>
 #include <algorithm>
 

@@ -1,4 +1,4 @@
-#include "rrt_connect.hpp"
+#include <detplan/rrt_connect.hpp>
 
 #include "../nn/kd_tree.hpp"
 #include "../prng/portable_mt19937.hpp"

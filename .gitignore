@@ -16,6 +16,7 @@ logs/
 # Docs (generated / local drafts)
 docs/
 CLAUDE.md
+GEMINI.md
 # Python
 __pycache__/
 *.pyc

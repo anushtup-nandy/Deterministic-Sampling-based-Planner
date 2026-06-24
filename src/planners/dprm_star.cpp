@@ -1,4 +1,4 @@
-#include "dprm_star.hpp"
+#include <detplan/dprm_star.hpp>
 
 #include "../nn/kd_tree.hpp"
 #include "../sampling/halton.hpp"

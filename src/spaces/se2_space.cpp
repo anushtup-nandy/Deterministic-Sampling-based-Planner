@@ -1,4 +1,4 @@
-#include "se2_space.hpp"
+#include <detplan/se2_space.hpp>
 
 #include <algorithm>
 #include <cmath>
