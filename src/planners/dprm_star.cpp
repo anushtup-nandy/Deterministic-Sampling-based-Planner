@@ -34,6 +34,34 @@ struct QGreater {
   }
 };
 
+// Literal (not M_PI): bit-identical everywhere, no -Wpedantic surprise.
+constexpr double kPi = 3.14159265358979323846;
+
+// Volume of the unit d-ball: zeta_d = pi^(d/2) / Gamma(d/2 + 1).
+double unit_ball_volume(std::size_t dim) {
+  const double half_d = static_cast<double>(dim) / 2.0;
+  return std::pow(kPi, half_d) / std::tgamma(half_d + 1.0);
+}
+
+// PRM* connection radius, deterministic-sampling form.
+//
+//   gamma* = 2 * ( (1 + 1/d) * mu(X) / zeta_d )^(1/d)
+//   r_n    = factor * gamma* * n^(-1/d)
+double connection_radius(std::size_t n, std::size_t dim, const Bounds& bounds,
+                         double factor) {
+  double mu = 1.0;
+  for (std::size_t i = 0; i < dim; ++i) {
+    mu *= (bounds.high[i] - bounds.low[i]);
+  }
+  if (!(mu > 0.0)) return 0.0;  // degenerate / inverted bounds (also traps NaN)
+
+  const double d          = static_cast<double>(dim);
+  const double gamma_star = 2.0 * std::pow((1.0 + 1.0 / d) * mu /
+                                               unit_ball_volume(dim),
+                                           1.0 / d);
+  return factor * gamma_star * std::pow(static_cast<double>(n), -1.0 / d);
+}
+
 } // namespace
 
 PlanResult DPRMStar::solve(
@@ -63,7 +91,7 @@ PlanResult DPRMStar::solve(
 
   const Bounds bounds = space.bounds();
 
-  // ---  start (0), goal (1), then collision-free Halton draws ---
+  // --- Milestones: start (0), goal (1), then collision-free Halton draws ---
   std::vector<State> milestones;
   milestones.reserve(params.max_samples + 2);
   milestones.push_back(start);
@@ -88,12 +116,10 @@ PlanResult DPRMStar::solve(
 
   const std::size_t n = milestones.size();
 
-  // --- Connection radius r_n = gamma * n^(-1/d) (low-dispersion bound) ---
-  const double r_n = params.connection_gamma *
-                     std::pow(static_cast<double>(n),
-                              -1.0 / static_cast<double>(dim));
+  // --- Connection radius ---
+  const double r_n = connection_radius(n, dim, bounds, params.connection_gamma);
 
-  // --- 3Roadmap construction ---
+  // --- Roadmap construction (radius-connect; sorted adjacency) ---
   nn::KdTree nn(dim);
   for (const State& m : milestones) nn.insert(m);
 
@@ -101,7 +127,10 @@ PlanResult DPRMStar::solve(
   std::vector<nn::KdTree::Neighbour> hits;
   for (std::size_t i = 0; i < n; ++i) {
     nn.within_radius(milestones[i], r_n, hits);
+    ++result.stats.nn_queries;
     for (const nn::KdTree::Neighbour& h : hits) {
+      // Each unordered pair is evaluated once; the radius is symmetric and
+      // is_motion_valid is assumed symmetric, so both directions share a check.
       if (h.index <= i) continue;
       ++result.stats.collision_checks;
       if (!is_motion_valid(milestones[i], milestones[h.index])) continue;
@@ -130,7 +159,6 @@ PlanResult DPRMStar::solve(
   while (!frontier.empty()) {
     const QItem cur = frontier.top();
     frontier.pop();
-    ++result.stats.nn_queries;
 
     if (cur.cost > dist[cur.node]) continue;  // stale entry
     if (cur.node == kGoal) break;             // settled the goal
@@ -145,7 +173,7 @@ PlanResult DPRMStar::solve(
     }
   }
 
-  if (parent[kGoal] == kNil && kGoal != kStart) {
+  if (parent[kGoal] == kNil) {
     return finish(Status::kTimeout);  // goal unreachable within sample budget
   }
 

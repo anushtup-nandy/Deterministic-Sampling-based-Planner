@@ -23,7 +23,7 @@ struct PlannerParams {
   std::size_t max_samples = 10000;
   double goal_bias = 0.05;
   double step_size = 0.1;
-  double connection_gamma = 2.0; // D-PRM* radius scaling
+  double connection_gamma = 2.0; // D-PRM* radius safety factor (>1 keeps optimality)
 };
 
 struct PlannerStats {
