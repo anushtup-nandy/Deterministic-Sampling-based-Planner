@@ -20,7 +20,7 @@ struct Tree {
   std::vector<State>       verts;
   std::vector<std::size_t> parent;
 
-  explicit Tree(std::size_t dim) : nn(dim) {}
+  Tree(std::size_t dim, std::size_t angle_start) : nn(dim, angle_start) {}
 
   std::size_t add(const State& s, std::size_t par) {
     const std::size_t idx = nn.insert(s);  // == verts.size() before push
@@ -121,8 +121,8 @@ PlanResult RRTConnect::solve(
   };
 
   // --- bidirectional growth ---
-  Tree start_tree(dim);
-  Tree goal_tree(dim);
+  Tree start_tree(dim, angle_idx);
+  Tree goal_tree(dim, angle_idx);
   start_tree.add(start, kNil);
   goal_tree.add(goal, kNil);
 

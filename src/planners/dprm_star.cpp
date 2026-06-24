@@ -121,7 +121,7 @@ PlanResult DPRMStar::solve(
   const double r_n = connection_radius(n, dim, bounds, params.connection_gamma);
 
   // --- Roadmap construction (radius-connect; sorted adjacency) ---
-  nn::KdTree nn(dim);
+  nn::KdTree nn(dim, angle_idx);
   for (const State& m : milestones) nn.insert(m);
 
   std::vector<std::vector<Edge>> adj(n);

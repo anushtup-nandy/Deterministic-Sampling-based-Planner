@@ -4,14 +4,31 @@
 #include <limits>
 
 namespace detplan::nn {
+namespace {
 
-KdTree::KdTree(std::size_t dim) : dim_(dim) {}
+// Literal (not M_PI): bit-identical everywhere, no -Wpedantic surprise.
+constexpr double kPi    = 3.14159265358979323846;
+constexpr double kTwoPi = 6.28318530717958647692;
+
+// Wrap a signed difference to [-pi, pi). std::fmod is exact (IEEE remainder),
+// so this is bit-stable and matches SE2Space's metric.
+double wrap_diff(double d) {
+  double r = std::fmod(d + kPi, kTwoPi);  // (-2pi, 2pi)
+  if (r < 0.0) r += kTwoPi;               // [0, 2pi)
+  return r - kPi;                         // [-pi, pi)
+}
+
+} // namespace
+
+KdTree::KdTree(std::size_t dim, std::size_t angle_start_index)
+    : dim_(dim), angle_start_(angle_start_index) {}
 
 double KdTree::dist_sq(const State& a, const State& b) const {
   // Fixed ascending-index accumulation order -> deterministic reduction.
   double sum = 0.0;
   for (std::size_t i = 0; i < dim_; ++i) {
-    const double d = a.values[i] - b.values[i];
+    double d = a.values[i] - b.values[i];
+    if (i >= angle_start_) d = wrap_diff(d);  // geodesic on SO(2) axes
     sum += d * d;
   }
   return sum;
@@ -62,7 +79,8 @@ void KdTree::search(std::size_t node, const State& query, std::size_t depth,
   const std::size_t far  = (diff < 0.0) ? nodes_[node].right : nodes_[node].left;
 
   search(near, query, depth + 1, best_index, best_sq);
-  if (diff * diff <= best_sq) {
+  // Angular axis: the circular cell defies a single-plane bound, so never prune.
+  if (axis >= angle_start_ || diff * diff <= best_sq) {
     search(far, query, depth + 1, best_index, best_sq);
   }
 }
@@ -84,8 +102,8 @@ void KdTree::search_radius(std::size_t node, const State& query,
   const std::size_t far  = (diff < 0.0) ? nodes_[node].right : nodes_[node].left;
 
   search_radius(near, query, depth + 1, radius_sq, hits);
-  
-  if (diff * diff <= radius_sq) {
+  // Angular axis: the circular cell defies a single-plane bound, so never prune.
+  if (axis >= angle_start_ || diff * diff <= radius_sq) {
     search_radius(far, query, depth + 1, radius_sq, hits);
   }
 }
