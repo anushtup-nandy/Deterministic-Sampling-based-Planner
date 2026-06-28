@@ -64,6 +64,9 @@ PlanResult RRTConnect::solve(
     return result;
   };
 
+  // Reject degenerate / mismatched inputs before any State indexing
+  if (dim == 0) return finish(Status::kInvalid);
+  if (start.dim() != dim || goal.dim() != dim) return finish(Status::kInvalid);
   if (params.step_size <= 0.0) return finish(Status::kInvalid);
   if (!is_valid(start) || !is_valid(goal)) return finish(Status::kInvalid);
 

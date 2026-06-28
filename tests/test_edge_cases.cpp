@@ -53,6 +53,25 @@ TEST(EdgeCases, DPRMStarRejectsInvalidEndpoint) {
   EXPECT_EQ(r.status, Status::kInvalid);
 }
 
+TEST(EdgeCases, RRTConnectZeroDimensionIsInvalid) {
+  RealVectorSpace empty(Bounds{{}, {}});  // dim() == 0
+  RRTConnect planner;
+  const PlanResult r =
+      planner.solve(State{}, State{}, empty, kAllFree, kAllMotionFree, default_params());
+  EXPECT_EQ(r.status, Status::kInvalid);
+  EXPECT_TRUE(r.path.empty());
+}
+
+TEST(EdgeCases, RRTConnectRejectsDimensionMismatch) {
+  // A 3-vector start in a 2-D space must be rejected before any OOB indexing.
+  State start3;
+  start3.values = {1.0, 1.0, 1.0};
+  RRTConnect planner;
+  const PlanResult r = planner.solve(start3, p2(9.0, 9.0), square(),
+                                     kAllFree, kAllMotionFree, default_params());
+  EXPECT_EQ(r.status, Status::kInvalid);
+}
+
 TEST(EdgeCases, RRTConnectRejectsNonPositiveStepSize) {
   PlannerParams params = default_params();
   params.step_size = 0.0;
