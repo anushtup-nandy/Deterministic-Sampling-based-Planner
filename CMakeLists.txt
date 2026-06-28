@@ -15,6 +15,31 @@ option(DETPLAN_BUILD_TESTS      "Build unit & determinism tests"  ON)
 option(DETPLAN_BUILD_BENCHMARKS "Build Google Benchmark targets"  OFF)
 option(DETPLAN_BUILD_BINDINGS   "Build nanobind Python bindings"  OFF)
 option(DETPLAN_BUILD_ADAPTERS   "Build optional adapters (FCL)"   OFF)
+option(DETPLAN_SANITIZE         "Build with AddressSanitizer + UBSan" OFF)
+option(DETPLAN_COVERAGE         "Build with coverage instrumentation" OFF)
+
+# Sanitizers / coverage are applied directory-wide (here, before any target is
+# defined) so the library, tests, and the FetchContent'd gtest are instrumented
+# consistently -- ASan requires every linked object to agree on the runtime.
+if(DETPLAN_SANITIZE)
+    if(MSVC)
+        message(WARNING "DETPLAN_SANITIZE unsupported on MSVC; ignoring.")
+    else()
+        add_compile_options(-fsanitize=address,undefined
+                            -fno-omit-frame-pointer
+                            -fno-sanitize-recover=all -g)
+        add_link_options(-fsanitize=address,undefined)
+    endif()
+endif()
+
+if(DETPLAN_COVERAGE)
+    if(MSVC)
+        message(WARNING "DETPLAN_COVERAGE unsupported on MSVC; ignoring.")
+    else()
+        add_compile_options(--coverage -O0 -g)
+        add_link_options(--coverage)
+    endif()
+endif()
 
 # FP-flag enforcement: defines detplan_apply_flags(<target>).
 include(cmake/CompilerFlags.cmake)
