@@ -1,0 +1,11 @@
+# Style for libdetplan. Google base (2-space indent) with a slightly wider
+# column limit to match the existing source, and left-aligned pointers/refs.
+---
+Language: Cpp
+BasedOnStyle: Google
+IndentWidth: 2
+ColumnLimit: 90
+PointerAlignment: Left
+DerivePointerAlignment: false
+AllowShortFunctionsOnASingleLine: Inline
+SortIncludes: false
