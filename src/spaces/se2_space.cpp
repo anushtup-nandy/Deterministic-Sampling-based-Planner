@@ -21,16 +21,22 @@ double wrap_angle(double a) {
 }
 
 // Signed shortest angular difference b - a, in [-pi, pi).
-double angle_diff(double a, double b) { return wrap_angle(b - a); }
+double angle_diff(double a, double b) {
+  return wrap_angle(b - a);
+}
 
-} // namespace
+}  // namespace
 
 SE2Space::SE2Space(Bounds bounds, double angular_weight)
     : bounds_(std::move(bounds)), angular_weight_(angular_weight) {}
 
-std::size_t SE2Space::dim() const { return 3; }
+std::size_t SE2Space::dim() const {
+  return 3;
+}
 
-Bounds SE2Space::bounds() const { return bounds_; }
+Bounds SE2Space::bounds() const {
+  return bounds_;
+}
 
 double SE2Space::distance(const State& a, const State& b) const {
   // Fixed accumulation order -> deterministic reduction.
@@ -56,8 +62,12 @@ void SE2Space::enforce_bounds(State& s) const {
   s.values[2] = wrap_angle(s.values[2]);  // SO(2) is periodic: wrap, never clamp.
 }
 
-std::uint64_t SE2Space::id() const { return 0x0002; }
+std::uint64_t SE2Space::id() const {
+  return 0x0002;
+}
 
-std::size_t SE2Space::angle_start_index() const { return 2; }
+std::size_t SE2Space::angle_start_index() const {
+  return 2;
+}
 
-} // namespace detplan
+}  // namespace detplan

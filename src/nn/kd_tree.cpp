@@ -18,7 +18,7 @@ double wrap_diff(double d) {
   return r - kPi;                         // [-pi, pi)
 }
 
-} // namespace
+}  // namespace
 
 KdTree::KdTree(std::size_t dim, std::size_t angle_start_index)
     : dim_(dim), angle_start_(angle_start_index) {}
@@ -47,14 +47,16 @@ std::size_t KdTree::insert(const State& point) {
   std::size_t cur   = root_;
   std::size_t depth = 0;
   while (true) {
-    const std::size_t axis = depth % dim_;
-    const bool go_left = point.values[axis] < nodes_[cur].point.values[axis];
-    const std::size_t child = go_left ? nodes_[cur].left : nodes_[cur].right;
+    const std::size_t axis    = depth % dim_;
+    const bool        go_left = point.values[axis] < nodes_[cur].point.values[axis];
+    const std::size_t child   = go_left ? nodes_[cur].left : nodes_[cur].right;
 
     if (child == kNil) {
       nodes_.push_back(Node{point, kNil, kNil});
-      if (go_left) nodes_[cur].left = new_index;
-      else         nodes_[cur].right = new_index;
+      if (go_left)
+        nodes_[cur].left = new_index;
+      else
+        nodes_[cur].right = new_index;
       return new_index;
     }
     cur = child;
@@ -73,9 +75,9 @@ void KdTree::search(std::size_t node, const State& query, std::size_t depth,
   }
 
   const std::size_t axis = depth % dim_;
-  const double diff = query.values[axis] - nodes_[node].point.values[axis];
+  const double      diff = query.values[axis] - nodes_[node].point.values[axis];
 
-  const std::size_t near = (diff < 0.0) ? nodes_[node].left  : nodes_[node].right;
+  const std::size_t near = (diff < 0.0) ? nodes_[node].left : nodes_[node].right;
   const std::size_t far  = (diff < 0.0) ? nodes_[node].right : nodes_[node].left;
 
   search(near, query, depth + 1, best_index, best_sq);
@@ -85,9 +87,8 @@ void KdTree::search(std::size_t node, const State& query, std::size_t depth,
   }
 }
 
-void KdTree::search_radius(std::size_t node, const State& query,
-                           std::size_t depth, double radius_sq,
-                           std::vector<Neighbour>& hits) const {
+void KdTree::search_radius(std::size_t node, const State& query, std::size_t depth,
+                           double radius_sq, std::vector<Neighbour>& hits) const {
   if (node == kNil) return;
 
   const double d_sq = dist_sq(nodes_[node].point, query);
@@ -96,9 +97,9 @@ void KdTree::search_radius(std::size_t node, const State& query,
   }
 
   const std::size_t axis = depth % dim_;
-  const double diff = query.values[axis] - nodes_[node].point.values[axis];
+  const double      diff = query.values[axis] - nodes_[node].point.values[axis];
 
-  const std::size_t near = (diff < 0.0) ? nodes_[node].left  : nodes_[node].right;
+  const std::size_t near = (diff < 0.0) ? nodes_[node].left : nodes_[node].right;
   const std::size_t far  = (diff < 0.0) ? nodes_[node].right : nodes_[node].left;
 
   search_radius(near, query, depth + 1, radius_sq, hits);
@@ -117,11 +118,10 @@ std::size_t KdTree::within_radius(const State& query, double radius,
   search_radius(root_, query, 0, radius_sq, out);
 
   // Total order on (dist_sq, node_index);
-  std::sort(out.begin(), out.end(),
-            [](const Neighbour& a, const Neighbour& b) {
-              if (a.distance != b.distance) return a.distance < b.distance;
-              return a.index < b.index;
-            });
+  std::sort(out.begin(), out.end(), [](const Neighbour& a, const Neighbour& b) {
+    if (a.distance != b.distance) return a.distance < b.distance;
+    return a.index < b.index;
+  });
 
   for (Neighbour& n : out) n.distance = std::sqrt(n.distance);
   return out.size();
@@ -139,4 +139,4 @@ bool KdTree::nearest(const State& query, Neighbour& out) const {
   return true;
 }
 
-}
+}  // namespace detplan::nn

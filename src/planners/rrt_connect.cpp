@@ -39,26 +39,23 @@ std::vector<State> walk_to_root(const Tree& t, std::size_t idx) {
   return chain;
 }
 
-}
+}  // namespace
 
-PlanResult RRTConnect::solve(
-    const State&            start,
-    const State&            goal,
-    const StateSpace&       space,
-    const ValidityFn&       is_valid,
-    const MotionValidityFn& is_motion_valid,
-    const PlannerParams&    params) {
+PlanResult RRTConnect::solve(const State& start, const State& goal,
+                             const StateSpace& space, const ValidityFn& is_valid,
+                             const MotionValidityFn& is_motion_valid,
+                             const PlannerParams&    params) {
   const std::size_t dim       = space.dim();
   const std::size_t angle_idx = space.angle_start_index();
 
   PlanResult result;
 
   result.input_digest = hash::compute_input_digest(
-      space.id(), start, goal, /*env_hash=*/0, params.seed,
-      params.position_quantum, params.angle_quantum, angle_idx);
+      space.id(), start, goal, /*env_hash=*/0, params.seed, params.position_quantum,
+      params.angle_quantum, angle_idx);
 
   const auto finish = [&](Status status) -> PlanResult {
-    result.status = status;
+    result.status          = status;
     result.solution_digest = hash::compute_solution_digest(
         result.path, params.position_quantum, params.angle_quantum, angle_idx);
     return result;
@@ -70,7 +67,7 @@ PlanResult RRTConnect::solve(
   if (params.step_size <= 0.0) return finish(Status::kInvalid);
   if (!is_valid(start) || !is_valid(goal)) return finish(Status::kInvalid);
 
-  const Bounds bounds = space.bounds();
+  const Bounds          bounds = space.bounds();
   prng::PortableMT19937 engine(params.seed);
 
   // --- deterministic local operations (capture immutable context + stats) ---
@@ -97,14 +94,15 @@ PlanResult RRTConnect::solve(
   };
 
   // Extend `tree` one step toward q. On success records the new node index.
-  const auto extend = [&](Tree& tree, const State& q, std::size_t& out_index) -> ExtendResult {
+  const auto extend = [&](Tree& tree, const State& q,
+                          std::size_t& out_index) -> ExtendResult {
     nn::KdTree::Neighbour near;
     if (!tree.nn.nearest(q, near)) return ExtendResult::kTrapped;
     ++result.stats.nn_queries;
 
-    const State& q_near = tree.verts[near.index];
-    bool reached = false;
-    const State q_new = steer(q_near, q, reached);
+    const State& q_near  = tree.verts[near.index];
+    bool         reached = false;
+    const State  q_new   = steer(q_near, q, reached);
 
     ++result.stats.collision_checks;
     if (!is_motion_valid(q_near, q_new) || !is_valid(q_new)) {
@@ -115,7 +113,8 @@ PlanResult RRTConnect::solve(
   };
 
   // Repeatedly extend toward q until it is reached or extension is trapped.
-  const auto connect = [&](Tree& tree, const State& q, std::size_t& out_index) -> ExtendResult {
+  const auto connect = [&](Tree& tree, const State& q,
+                           std::size_t& out_index) -> ExtendResult {
     ExtendResult s = ExtendResult::kAdvanced;
     while (s == ExtendResult::kAdvanced) {
       s = extend(tree, q, out_index);
@@ -129,8 +128,8 @@ PlanResult RRTConnect::solve(
   start_tree.add(start, kNil);
   goal_tree.add(goal, kNil);
 
-  Tree* Ta = &start_tree;
-  Tree* Tb = &goal_tree;
+  Tree* Ta            = &start_tree;
+  Tree* Tb            = &goal_tree;
   bool  grow_is_start = true;
 
   while (result.stats.samples_drawn < params.max_samples) {
@@ -147,7 +146,7 @@ PlanResult RRTConnect::solve(
         const std::size_t s_idx  = grow_is_start ? idx_a : idx_b;
         const std::size_t g_idx  = grow_is_start ? idx_b : idx_a;
 
-        std::vector<State> s_chain = walk_to_root(s_tree, s_idx);  // meeting->start
+        std::vector<State>       s_chain = walk_to_root(s_tree, s_idx);  // meeting->start
         const std::vector<State> g_chain = walk_to_root(g_tree, g_idx);  // meeting->goal
 
         std::reverse(s_chain.begin(), s_chain.end());  // start->meeting
@@ -161,7 +160,7 @@ PlanResult RRTConnect::solve(
         for (std::size_t i = 1; i < result.path.size(); ++i) {
           cost += space.distance(result.path[i - 1], result.path[i]);
         }
-        result.cost = cost;
+        result.cost                = cost;
         result.stats.nodes_in_tree = start_tree.verts.size() + goal_tree.verts.size();
         return finish(Status::kSolved);
       }

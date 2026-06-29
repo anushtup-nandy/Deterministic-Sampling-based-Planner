@@ -55,33 +55,29 @@ double connection_radius(std::size_t n, std::size_t dim, const Bounds& bounds,
   }
   if (!(mu > 0.0)) return 0.0;  // degenerate / inverted bounds (also traps NaN)
 
-  const double d          = static_cast<double>(dim);
-  const double gamma_star = 2.0 * std::pow((1.0 + 1.0 / d) * mu /
-                                               unit_ball_volume(dim),
-                                           1.0 / d);
+  const double d = static_cast<double>(dim);
+  const double gamma_star =
+      2.0 * std::pow((1.0 + 1.0 / d) * mu / unit_ball_volume(dim), 1.0 / d);
   return factor * gamma_star * std::pow(static_cast<double>(n), -1.0 / d);
 }
 
-} // namespace
+}  // namespace
 
-PlanResult DPRMStar::solve(
-    const State&            start,
-    const State&            goal,
-    const StateSpace&       space,
-    const ValidityFn&       is_valid,
-    const MotionValidityFn& is_motion_valid,
-    const PlannerParams&    params) {
+PlanResult DPRMStar::solve(const State& start, const State& goal, const StateSpace& space,
+                           const ValidityFn&       is_valid,
+                           const MotionValidityFn& is_motion_valid,
+                           const PlannerParams&    params) {
   const std::size_t dim       = space.dim();
   const std::size_t angle_idx = space.angle_start_index();
 
   PlanResult result;
 
   result.input_digest = hash::compute_input_digest(
-      space.id(), start, goal, /*env_hash=*/0, params.seed,
-      params.position_quantum, params.angle_quantum, angle_idx);
+      space.id(), start, goal, /*env_hash=*/0, params.seed, params.position_quantum,
+      params.angle_quantum, angle_idx);
 
   const auto finish = [&](Status status) -> PlanResult {
-    result.status = status;
+    result.status          = status;
     result.solution_digest = hash::compute_solution_digest(
         result.path, params.position_quantum, params.angle_quantum, angle_idx);
     return result;
@@ -99,7 +95,7 @@ PlanResult DPRMStar::solve(
   milestones.push_back(goal);
 
   sampling::HaltonSampler sampler(params.seed, dim);
-  std::vector<double> u;  // reused [0,1)^d draw
+  std::vector<double>     u;  // reused [0,1)^d draw
   for (std::size_t k = 0; k < params.max_samples; ++k) {
     sampler.next(u);
     ++result.stats.samples_drawn;
@@ -124,7 +120,7 @@ PlanResult DPRMStar::solve(
   nn::KdTree nn(dim, angle_idx);
   for (const State& m : milestones) nn.insert(m);
 
-  std::vector<std::vector<Edge>> adj(n);
+  std::vector<std::vector<Edge>>     adj(n);
   std::vector<nn::KdTree::Neighbour> hits;
   for (std::size_t i = 0; i < n; ++i) {
     nn.within_radius(milestones[i], r_n, hits);
@@ -191,4 +187,4 @@ PlanResult DPRMStar::solve(
   return finish(Status::kSolved);
 }
 
-}
+}  // namespace detplan

@@ -33,7 +33,7 @@
 namespace detplan::nn {
 
 class KdTree {
-public:
+ public:
   struct Neighbour {
     std::size_t index;     // node_index assigned at insertion (== insertion order)
     double      distance;  // distance to the query (geodesic on angular axes)
@@ -56,11 +56,11 @@ public:
   std::size_t size() const { return nodes_.size(); }
   bool        empty() const { return nodes_.empty(); }
 
-private:
+ private:
   static constexpr std::size_t kNil = static_cast<std::size_t>(-1);
 
   struct Node {
-    State       point; 
+    State       point;
     std::size_t left  = kNil;
     std::size_t right = kNil;
   };
@@ -71,8 +71,7 @@ private:
 
   // Recursive radius search
   void search_radius(std::size_t node, const State& query, std::size_t depth,
-                     double radius_sq,
-                     std::vector<Neighbour>& hits) const;
+                     double radius_sq, std::vector<Neighbour>& hits) const;
 
   double dist_sq(const State& a, const State& b) const;
 
@@ -82,4 +81,4 @@ private:
   std::size_t       root_ = kNil;
 };
 
-} // namespace detplan::nn
+}  // namespace detplan::nn

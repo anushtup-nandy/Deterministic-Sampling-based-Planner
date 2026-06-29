@@ -41,12 +41,12 @@ TEST(KdTreeSO2, RadiusQueryCrossesSeam) {
   fill(tree);
 
   std::vector<KdTree::Neighbour> out;
-  const std::size_t n = tree.within_radius(pt(0.0, 3.10), 0.2, out);
+  const std::size_t              n = tree.within_radius(pt(0.0, 3.10), 0.2, out);
 
-  ASSERT_EQ(n, 2u);                       // A (self) and B across the seam
-  EXPECT_EQ(out[0].index, 0u);            // A, distance 0
+  ASSERT_EQ(n, 2u);             // A (self) and B across the seam
+  EXPECT_EQ(out[0].index, 0u);  // A, distance 0
   EXPECT_DOUBLE_EQ(out[0].distance, 0.0);
-  EXPECT_EQ(out[1].index, 1u);            // B, the wrapped neighbour
+  EXPECT_EQ(out[1].index, 1u);  // B, the wrapped neighbour
   EXPECT_NEAR(out[1].distance, kTwoPi - 6.20, 1e-12);
 }
 
@@ -57,9 +57,9 @@ TEST(KdTreeSO2, EuclideanTreeMissesSeamNeighbour) {
   fill(tree);
 
   std::vector<KdTree::Neighbour> out;
-  const std::size_t n = tree.within_radius(pt(0.0, 3.10), 0.2, out);
+  const std::size_t              n = tree.within_radius(pt(0.0, 3.10), 0.2, out);
 
-  ASSERT_EQ(n, 1u);             // only A; B is linearly 6.20 away
+  ASSERT_EQ(n, 1u);  // only A; B is linearly 6.20 away
   EXPECT_EQ(out[0].index, 0u);
 }
 

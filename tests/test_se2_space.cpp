@@ -34,8 +34,8 @@ TEST(SE2Space, Identity) {
 
 TEST(SE2Space, DistanceIsSymmetricAndZeroOnSelf) {
   const SE2Space s = full_space();
-  const State a = make(1.0, 2.0, 0.5);
-  const State b = make(4.0, 6.0, -2.0);
+  const State    a = make(1.0, 2.0, 0.5);
+  const State    b = make(4.0, 6.0, -2.0);
   EXPECT_DOUBLE_EQ(s.distance(a, b), s.distance(b, a));
   EXPECT_DOUBLE_EQ(s.distance(a, a), 0.0);
 }
@@ -43,10 +43,10 @@ TEST(SE2Space, DistanceIsSymmetricAndZeroOnSelf) {
 // The angular term is the geodesic (shortest wrapped) difference, not the raw
 // linear gap: theta = +3.0 and theta = -3.0 are 2*pi - 6.0 apart, not 6.0.
 TEST(SE2Space, AngularDistanceTakesShortPathAcrossSeam) {
-  const SE2Space s = full_space();
-  const State a = make(0.0, 0.0, 3.0);
-  const State b = make(0.0, 0.0, -3.0);
-  const double expected = 2.0 * kPi - 6.0;  // ~0.2832
+  const SE2Space s        = full_space();
+  const State    a        = make(0.0, 0.0, 3.0);
+  const State    b        = make(0.0, 0.0, -3.0);
+  const double   expected = 2.0 * kPi - 6.0;  // ~0.2832
   EXPECT_NEAR(s.distance(a, b), expected, 1e-12);
 }
 
@@ -55,14 +55,13 @@ TEST(SE2Space, AngularDistanceTakesShortPathAcrossSeam) {
 // property the rotation metamorphic test relies on.
 TEST(SE2Space, DistanceInvariantUnderGlobalRigidTransform) {
   const SE2Space s = full_space();
-  const State a = make(1.0, 2.0, 0.3);
-  const State b = make(4.0, 5.0, -1.1);
+  const State    a = make(1.0, 2.0, 0.3);
+  const State    b = make(4.0, 5.0, -1.1);
 
   const double phi = 0.7;
   const double c = std::cos(phi), sn = std::sin(phi);
-  const auto rot = [&](const State& p) {
-    return make(c * p.values[0] - sn * p.values[1],
-                sn * p.values[0] + c * p.values[1],
+  const auto   rot = [&](const State& p) {
+    return make(c * p.values[0] - sn * p.values[1], sn * p.values[0] + c * p.values[1],
                 p.values[2] + phi);
   };
 
@@ -71,8 +70,8 @@ TEST(SE2Space, DistanceInvariantUnderGlobalRigidTransform) {
 
 TEST(SE2Space, InterpolateEndpointsAndPositionMidpoint) {
   const SE2Space s = full_space();
-  const State a = make(0.0, 0.0, 0.0);
-  const State b = make(2.0, 4.0, 1.0);
+  const State    a = make(0.0, 0.0, 0.0);
+  const State    b = make(2.0, 4.0, 1.0);
 
   const State at0 = s.interpolate(a, b, 0.0);
   EXPECT_DOUBLE_EQ(at0.values[0], 0.0);
@@ -88,8 +87,8 @@ TEST(SE2Space, InterpolateEndpointsAndPositionMidpoint) {
 // short arc and is equidistant from both endpoints.
 TEST(SE2Space, InterpolateRotationFollowsGeodesicAcrossSeam) {
   const SE2Space s = full_space();
-  const State a = make(0.0, 0.0, 3.0);
-  const State b = make(0.0, 0.0, -3.0);
+  const State    a = make(0.0, 0.0, 3.0);
+  const State    b = make(0.0, 0.0, -3.0);
 
   const State mid = s.interpolate(a, b, 0.5);
   // Canonical interval is [-pi, pi); the seam midpoint lands on -pi.
@@ -101,7 +100,7 @@ TEST(SE2Space, InterpolateRotationFollowsGeodesicAcrossSeam) {
 
 TEST(SE2Space, EnforceBoundsClampsPositionAndWrapsAngle) {
   const SE2Space s = full_space();
-  State p = make(-3.0, 12.0, 3.0 * kPi);  // out of box; theta out of [-pi, pi)
+  State          p = make(-3.0, 12.0, 3.0 * kPi);  // out of box; theta out of [-pi, pi)
   s.enforce_bounds(p);
   EXPECT_DOUBLE_EQ(p.values[0], 0.0);
   EXPECT_DOUBLE_EQ(p.values[1], 10.0);
@@ -114,17 +113,16 @@ TEST(SE2Space, EnforceBoundsClampsPositionAndWrapsAngle) {
 // quantises the third component as an angle (angle_start_index() == 2).
 TEST(SE2Space, PlannerDigestsAreReproducible) {
   const auto run = []() {
-    SE2Space space = full_space();
-    const State start = make(1.0, 1.0, 0.0);
-    const State goal = make(9.0, 9.0, 1.5);
+    SE2Space      space = full_space();
+    const State   start = make(1.0, 1.0, 0.0);
+    const State   goal  = make(9.0, 9.0, 1.5);
     PlannerParams params;
-    params.seed = 4242;
+    params.seed        = 4242;
     params.max_samples = 800;
     DPRMStar planner;
-    return planner.solve(start, goal, space,
-                         [](const State&) { return true; },
-                         [](const State&, const State&) { return true; },
-                         params);
+    return planner.solve(
+        start, goal, space, [](const State&) { return true; },
+        [](const State&, const State&) { return true; }, params);
   };
 
   const PlanResult first = run();
