@@ -9,3 +9,7 @@ PointerAlignment: Left
 DerivePointerAlignment: false
 AllowShortFunctionsOnASingleLine: Inline
 SortIncludes: false
+# The source uses deliberate column alignment throughout; encode it so the
+# formatter conforms to the code rather than stripping it.
+AlignConsecutiveAssignments: Consecutive
+AlignConsecutiveDeclarations: Consecutive
