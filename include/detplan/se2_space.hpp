@@ -23,7 +23,7 @@
 namespace detplan {
 
 class SE2Space : public StateSpace {
-public:
+ public:
   explicit SE2Space(Bounds bounds, double angular_weight = 1.0);
 
   std::size_t   dim() const override;
@@ -34,9 +34,9 @@ public:
   std::uint64_t id() const override;
   std::size_t   angle_start_index() const override;
 
-private:
+ private:
   Bounds bounds_;
   double angular_weight_;
 };
 
-} // namespace detplan
+}  // namespace detplan

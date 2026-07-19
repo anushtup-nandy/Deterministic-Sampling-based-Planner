@@ -31,14 +31,10 @@
 namespace detplan {
 
 class DPRMStar : public Planner {
-public:
-  PlanResult solve(
-      const State&            start,
-      const State&            goal,
-      const StateSpace&       space,
-      const ValidityFn&       is_valid,
-      const MotionValidityFn& is_motion_valid,
-      const PlannerParams&    params) override;
+ public:
+  PlanResult solve(const State& start, const State& goal, const StateSpace& space,
+                   const ValidityFn& is_valid, const MotionValidityFn& is_motion_valid,
+                   const PlannerParams& params) override;
 };
 
-} // namespace detplan
+}  // namespace detplan

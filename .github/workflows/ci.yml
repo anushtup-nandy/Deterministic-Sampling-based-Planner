@@ -1,0 +1,125 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Cancel superseded runs on the same ref.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ------------------------------------------------------------------ build + test
+  build-test:
+    name: build & test (${{ matrix.os }} / ${{ matrix.cc }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, cc: gcc,   cxx: g++ }
+          - { os: ubuntu-latest, cc: clang, cxx: clang++ }
+          - { os: macos-latest,  cc: clang, cxx: clang++ }
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure (Release)
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  # ------------------------------------------------------------------ sanitizers
+  # ASan + UBSan on Linux, where LeakSanitizer is also active (unsupported on
+  # macOS). Aborts the suite on the first UB or memory error.
+  sanitizers:
+    name: ASan + UBSan
+    runs-on: ubuntu-latest
+    env:
+      CC: clang
+      CXX: clang++
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure (Debug, sanitized)
+        run: cmake -B build-san -DCMAKE_BUILD_TYPE=Debug -DDETPLAN_SANITIZE=ON
+      - name: Build
+        run: cmake --build build-san --parallel
+      - name: Test under sanitizers
+        run: ctest --test-dir build-san --output-on-failure
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+
+  # ------------------------------------------------------------------ determinism rules
+  # Determinism Rules 1-4: no <random> distributions, no unordered containers,
+  # no std::hash, no threading/parallelism in the algorithmic core (src/).
+  # <random> itself is allowed -- only mt19937_64 (its bit output is standard).
+  determinism-rules:
+    name: determinism container/PRNG bans
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Grep for banned constructs in src/
+        run: |
+          set -uo pipefail
+          rc=0
+          ban() {
+            label="$1"; shift
+            if grep -rnE --include='*.hpp' --include='*.cpp' "$@" src/; then
+              echo "::error::banned construct ($label) found in src/"
+              rc=1
+            fi
+          }
+          ban "unordered containers" 'std::unordered_(map|set|multimap|multiset)'
+          ban "std::hash"            'std::hash'
+          ban "<random> distribution" 'std::[a-z_]+_distribution'
+          ban "threading/parallel"   'std::(async|thread)|<execution>|std::execution::'
+          exit $rc
+
+  # ------------------------------------------------------------------ coverage
+  # Spec gate: >= 90% line coverage on src/.
+  coverage:
+    name: coverage (>=90% on src/)
+    runs-on: ubuntu-latest
+    env:
+      CC: gcc
+      CXX: g++
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install gcovr
+        run: sudo apt-get update && sudo apt-get install -y gcovr
+      - name: Configure (Debug, coverage)
+        run: cmake -B build-cov -DCMAKE_BUILD_TYPE=Debug -DDETPLAN_COVERAGE=ON
+      - name: Build
+        run: cmake --build build-cov --parallel
+      - name: Test
+        run: ctest --test-dir build-cov --output-on-failure
+      - name: Coverage gate
+        run: >
+          gcovr --root . --filter 'src/'
+          --exclude-unreachable-branches
+          --print-summary --fail-under-line 90
+
+  # ------------------------------------------------------------------ lint (gating)
+  # Hard gate: the whole tree is clang-format clean against the pinned version.
+  lint:
+    name: clang-format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # Pin the exact clang-format the baseline was formatted with; the system
+      # package on the runner is older and would disagree on alignment.
+      - name: Install clang-format
+        run: pip install clang-format==22.1.5
+      - name: clang-format --dry-run -Werror
+        run: |
+          find src include tests \( -name '*.hpp' -o -name '*.cpp' \) \
+            -print0 | xargs -0 clang-format --dry-run -Werror

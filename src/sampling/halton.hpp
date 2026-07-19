@@ -16,15 +16,15 @@
 namespace detplan::sampling {
 
 class HaltonSampler {
-public:
+ public:
   HaltonSampler(std::uint64_t seed, std::size_t dim);
   void next(std::vector<double>& out);
 
   std::size_t dim() const { return bases_.size(); }
 
-private:
-  std::vector<std::uint32_t> bases_;   
-  std::uint64_t              index_;   // monotonic counter
+ private:
+  std::vector<std::uint32_t> bases_;
+  std::uint64_t              index_;  // monotonic counter
 };
 
-} 
+}  // namespace detplan::sampling

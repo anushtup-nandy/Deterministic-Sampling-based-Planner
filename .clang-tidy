@@ -1,0 +1,17 @@
+# Static analysis for libdetplan. Focused, low-noise set biased toward
+# correctness and portability (the determinism contract). The container/hash/
+# PRNG bans (Determinism Rules 1-3) are NOT expressible as stock clang-tidy
+# checks -- they are enforced by the grep gate in .github/workflows/ci.yml.
+Checks: >
+  bugprone-*,
+  performance-*,
+  portability-*,
+  cppcoreguidelines-pro-type-member-init,
+  cppcoreguidelines-slicing,
+  misc-const-correctness,
+  modernize-use-nullptr,
+  modernize-use-override,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions
+WarningsAsErrors: ''
+HeaderFilterRegex: '(include/detplan|src)/.*\.hpp$'

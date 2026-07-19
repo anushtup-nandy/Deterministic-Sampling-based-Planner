@@ -16,7 +16,7 @@ using namespace detplan::prng;
 // the determinism contract (T2) cannot hold on it.
 TEST(PrngPortability, StandardMandated10000thValue) {
   PortableMT19937 engine(5489);
-  std::uint64_t v = 0;
+  std::uint64_t   v = 0;
   for (int i = 0; i < 10000; ++i) v = engine();
   EXPECT_EQ(v, 9981545732273789042ull);
 }
@@ -51,7 +51,7 @@ TEST(PrngPortability, UniformRealInUnitInterval) {
 // did not. The library's own bit-stability is pinned by test_golden_master;
 // here a few-ULP tolerance is the honest assertion.
 TEST(PrngPortability, UniformRealRangeIsAffine) {
-  PortableMT19937 a(3), b(3);
+  PortableMT19937  a(3), b(3);
   constexpr double low = -2.5, high = 7.5;
   for (int i = 0; i < 1000; ++i) {
     const double r = uniform_real_range(a, low, high);

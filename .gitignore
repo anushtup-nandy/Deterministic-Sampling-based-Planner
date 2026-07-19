@@ -1,6 +1,12 @@
 # Build
 build/
+build-*/
 cmake-build-*/
+
+# Coverage artifacts
+*.gcda
+*.gcno
+*.gcov
 
 # IDE
 .idea/

@@ -17,7 +17,7 @@ using detplan::sampling::HaltonSampler;
 // Expected values are written in the SAME arithmetic the sampler uses
 // (digit * inv_base_pow), so EXPECT_DOUBLE_EQ holds bit-for-bit.
 TEST(HaltonDeterminism, TabulatedFirstPointsBase235) {
-  HaltonSampler s(0, 3);
+  HaltonSampler       s(0, 3);
   std::vector<double> p;
 
   s.next(p);
@@ -39,7 +39,7 @@ TEST(HaltonDeterminism, TabulatedFirstPointsBase235) {
 
 // Every coordinate is a radical inverse, hence in [0, 1).
 TEST(HaltonDeterminism, AllCoordinatesInUnitInterval) {
-  HaltonSampler s(0, 5);
+  HaltonSampler       s(0, 5);
   std::vector<double> p;
   for (int i = 0; i < 10000; ++i) {
     s.next(p);
@@ -68,7 +68,7 @@ TEST(HaltonDeterminism, SeedIsAnIndexOffset) {
 
 // Repeated identical construction yields byte-identical sequences.
 TEST(HaltonDeterminism, Reproducible) {
-  HaltonSampler a(42, 4), b(42, 4);
+  HaltonSampler       a(42, 4), b(42, 4);
   std::vector<double> pa, pb;
   for (int i = 0; i < 2000; ++i) {
     a.next(pa);

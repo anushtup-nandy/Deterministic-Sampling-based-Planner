@@ -32,14 +32,14 @@ KdTree make_grid() {
 }  // namespace
 
 TEST(KdTreeRadius, EmptyTreeYieldsNothing) {
-  KdTree tree(2);
+  KdTree                         tree(2);
   std::vector<KdTree::Neighbour> out;
   EXPECT_EQ(tree.within_radius(pt(0.0, 0.0), 5.0, out), 0u);
   EXPECT_TRUE(out.empty());
 }
 
 TEST(KdTreeRadius, NegativeRadiusYieldsNothingAndClears) {
-  KdTree tree = make_grid();
+  KdTree                         tree = make_grid();
   std::vector<KdTree::Neighbour> out;
   out.push_back(KdTree::Neighbour{99, 1.0});  // stale content must be cleared
   EXPECT_EQ(tree.within_radius(pt(2.0, 2.0), -1.0, out), 0u);
@@ -47,7 +47,7 @@ TEST(KdTreeRadius, NegativeRadiusYieldsNothingAndClears) {
 }
 
 TEST(KdTreeRadius, FindsExactlyThePointsInsideTheBall) {
-  KdTree tree = make_grid();
+  KdTree                         tree = make_grid();
   std::vector<KdTree::Neighbour> out;
 
   // Centre (2,2), radius 1.0: the centre itself + its 4 axis neighbours.
@@ -59,21 +59,20 @@ TEST(KdTreeRadius, FindsExactlyThePointsInsideTheBall) {
 }
 
 TEST(KdTreeRadius, OutputSortedByDistanceThenIndex) {
-  KdTree tree = make_grid();
+  KdTree                         tree = make_grid();
   std::vector<KdTree::Neighbour> out;
   tree.within_radius(pt(2.0, 2.0), 2.5, out);
 
   for (std::size_t i = 1; i < out.size(); ++i) {
     const bool ordered =
         (out[i - 1].distance < out[i].distance) ||
-        (out[i - 1].distance == out[i].distance &&
-         out[i - 1].index < out[i].index);
+        (out[i - 1].distance == out[i].distance && out[i - 1].index < out[i].index);
     EXPECT_TRUE(ordered) << "order violated at element " << i;
   }
 }
 
 TEST(KdTreeRadius, EquidistantTiesBreakByAscendingIndex) {
-  KdTree tree = make_grid();
+  KdTree                         tree = make_grid();
   std::vector<KdTree::Neighbour> out;
 
   // From the exact centre (2,2), the four axis neighbours are all at distance
@@ -89,7 +88,7 @@ TEST(KdTreeRadius, EquidistantTiesBreakByAscendingIndex) {
 }
 
 TEST(KdTreeRadius, ByteIdenticalAcrossRepeatedQueries) {
-  KdTree tree = make_grid();
+  KdTree                         tree = make_grid();
   std::vector<KdTree::Neighbour> first;
   tree.within_radius(pt(2.3, 1.7), 2.0, first);
 
@@ -99,8 +98,7 @@ TEST(KdTreeRadius, ByteIdenticalAcrossRepeatedQueries) {
     ASSERT_EQ(out.size(), first.size()) << "size diverged at rep " << rep;
     for (std::size_t i = 0; i < out.size(); ++i) {
       EXPECT_EQ(out[i].index, first[i].index) << "index diverged rep " << rep;
-      EXPECT_EQ(out[i].distance, first[i].distance)
-          << "distance diverged rep " << rep;
+      EXPECT_EQ(out[i].distance, first[i].distance) << "distance diverged rep " << rep;
     }
   }
 }

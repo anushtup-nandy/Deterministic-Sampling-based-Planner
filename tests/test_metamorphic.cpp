@@ -30,9 +30,9 @@ constexpr double kPi = 3.14159265358979323846;
 
 // A 2x2 square obstacle centred in a 10x10 arena, all shifted by (ox, oy).
 bool free_shifted(const State& s, double ox, double oy) {
-  const double x = s.values[0] - ox;
-  const double y = s.values[1] - oy;
-  const bool in_box = (x >= 4.0 && x <= 6.0 && y >= 4.0 && y <= 6.0);
+  const double x      = s.values[0] - ox;
+  const double y      = s.values[1] - oy;
+  const bool   in_box = (x >= 4.0 && x <= 6.0 && y >= 4.0 && y <= 6.0);
   return !in_box;
 }
 
@@ -40,7 +40,7 @@ bool motion_shifted(const State& a, const State& b, double ox, double oy) {
   constexpr int kSteps = 32;
   for (int i = 0; i <= kSteps; ++i) {
     const double t = static_cast<double>(i) / kSteps;
-    State mid;
+    State        mid;
     mid.values = {a.values[0] + (b.values[0] - a.values[0]) * t,
                   a.values[1] + (b.values[1] - a.values[1]) * t};
     if (!free_shifted(mid, ox, oy)) return false;
@@ -57,16 +57,16 @@ State p2(double x, double y) {
 template <typename Planner>
 PlanResult solve_shifted(double ox, double oy) {
   RealVectorSpace space(Bounds{{ox, oy}, {ox + 10.0, oy + 10.0}});
-  const State start = p2(ox + 1.0, oy + 1.0);
-  const State goal  = p2(ox + 9.0, oy + 9.0);
+  const State     start = p2(ox + 1.0, oy + 1.0);
+  const State     goal  = p2(ox + 9.0, oy + 9.0);
 
-  const auto is_valid = [ox, oy](const State& s) { return free_shifted(s, ox, oy); };
+  const auto is_valid  = [ox, oy](const State& s) { return free_shifted(s, ox, oy); };
   const auto is_motion = [ox, oy](const State& a, const State& b) {
     return motion_shifted(a, b, ox, oy);
   };
 
   PlannerParams params;
-  params.seed = 12345;
+  params.seed        = 12345;
   params.max_samples = 1500;
 
   Planner planner;
@@ -125,8 +125,7 @@ State se2(double x, double y, double th) {
 // Rotate position about the origin by phi and add phi to the orientation.
 State rigid(const State& s, double phi) {
   const double c = std::cos(phi), sn = std::sin(phi);
-  return se2(c * s.values[0] - sn * s.values[1],
-             sn * s.values[0] + c * s.values[1],
+  return se2(c * s.values[0] - sn * s.values[1], sn * s.values[0] + c * s.values[1],
              s.values[2] + phi);
 }
 
@@ -134,9 +133,9 @@ State rigid(const State& s, double phi) {
 
 TEST(Metamorphic, SE2InterpolationCommutesWithRotation) {
   const SE2Space space(Bounds{{-10.0, -10.0, -kPi}, {10.0, 10.0, kPi}});
-  const State a = se2(2.0, 1.0, 0.4);
-  const State b = se2(-3.0, 4.0, -1.2);
-  const double phi = 0.6;
+  const State    a   = se2(2.0, 1.0, 0.4);
+  const State    b   = se2(-3.0, 4.0, -1.2);
+  const double   phi = 0.6;
 
   for (double t : {0.0, 0.25, 0.5, 0.75, 1.0}) {
     // interp(R a, R b, t) must equal R( interp(a, b, t) ), where equality is on

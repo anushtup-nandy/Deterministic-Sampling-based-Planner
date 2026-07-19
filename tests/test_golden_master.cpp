@@ -38,7 +38,7 @@ bool motion_box(const State& a, const State& b) {
   constexpr int kSteps = 32;
   for (int i = 0; i <= kSteps; ++i) {
     const double t = static_cast<double>(i) / kSteps;
-    State mid;
+    State        mid;
     mid.values = {a.values[0] + (b.values[0] - a.values[0]) * t,
                   a.values[1] + (b.values[1] - a.values[1]) * t};
     if (!free_box(mid)) return false;
@@ -62,8 +62,8 @@ bool dump_enabled() {
   return v != nullptr && v[0] == '1';
 }
 
-void check(const char* name, const PlanResult& r,
-           std::uint64_t expect_input, std::uint64_t expect_solution) {
+void check(const char* name, const PlanResult& r, std::uint64_t expect_input,
+           std::uint64_t expect_solution) {
   if (dump_enabled()) {
     std::cerr << "GOLDEN " << name << " input=0x" << std::hex << r.input_digest
               << " solution=0x" << r.solution_digest << std::dec
@@ -75,8 +75,8 @@ void check(const char* name, const PlanResult& r,
 
 PlanResult rrt_r2() {
   RealVectorSpace space(Bounds{{0.0, 0.0}, {10.0, 10.0}});
-  PlannerParams params;
-  params.seed = 42;
+  PlannerParams   params;
+  params.seed        = 42;
   params.max_samples = 5000;
   RRTConnect planner;
   return planner.solve(p2(1.0, 1.0), p2(9.0, 9.0), space, free_box, motion_box, params);
@@ -84,29 +84,29 @@ PlanResult rrt_r2() {
 
 PlanResult dprm_r2() {
   RealVectorSpace space(Bounds{{0.0, 0.0}, {10.0, 10.0}});
-  PlannerParams params;
-  params.seed = 12345;
+  PlannerParams   params;
+  params.seed        = 12345;
   params.max_samples = 1500;
   DPRMStar planner;
   return planner.solve(p2(1.0, 1.0), p2(9.0, 9.0), space, free_box, motion_box, params);
 }
 
 PlanResult dprm_se2() {
-  SE2Space space(Bounds{{0.0, 0.0, -kPi}, {10.0, 10.0, kPi}});
+  SE2Space      space(Bounds{{0.0, 0.0, -kPi}, {10.0, 10.0, kPi}});
   PlannerParams params;
-  params.seed = 4242;
+  params.seed        = 4242;
   params.max_samples = 800;
-  const auto yes = [](const State&) { return true; };
-  const auto yes2 = [](const State&, const State&) { return true; };
-  DPRMStar planner;
+  const auto yes     = [](const State&) { return true; };
+  const auto yes2    = [](const State&, const State&) { return true; };
+  DPRMStar   planner;
   return planner.solve(p3(1.0, 1.0, 0.0), p3(9.0, 9.0, 1.5), space, yes, yes2, params);
 }
 
 // --- checked-in golden digests (placeholders; filled from GOLDEN_DUMP) ---
-constexpr std::uint64_t kRrtR2Input    = 0xed6219fe5277810e;
-constexpr std::uint64_t kRrtR2Solution = 0x83378e206a7c81e2;
-constexpr std::uint64_t kDprmR2Input    = 0xbd8aed754e34620d;
-constexpr std::uint64_t kDprmR2Solution = 0x9336014b20140b5b;
+constexpr std::uint64_t kRrtR2Input      = 0xed6219fe5277810e;
+constexpr std::uint64_t kRrtR2Solution   = 0x83378e206a7c81e2;
+constexpr std::uint64_t kDprmR2Input     = 0xbd8aed754e34620d;
+constexpr std::uint64_t kDprmR2Solution  = 0x9336014b20140b5b;
 constexpr std::uint64_t kDprmSe2Input    = 0xa85746e8d2e6358e;
 constexpr std::uint64_t kDprmSe2Solution = 0x52894e9e4f3c4705;
 
