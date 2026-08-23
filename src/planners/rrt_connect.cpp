@@ -6,6 +6,7 @@
 #include "../hash/digest.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <vector>
 
 namespace detplan {
@@ -13,14 +14,15 @@ namespace {
 
 constexpr std::size_t kNil = static_cast<std::size_t>(-1);
 
-enum class ExtendResult { kReached, kAdvanced, kTrapped };
+enum class ExtendResult : std::uint8_t { kReached, kAdvanced, kTrapped };
 
 struct Tree {
   nn::KdTree               nn;
   std::vector<State>       verts;
   std::vector<std::size_t> parent;
 
-  Tree(std::size_t dim, std::size_t angle_start) : nn(dim, angle_start) {}
+  Tree(std::size_t dim, std::size_t angle_start, double angle_weight)
+      : nn(dim, angle_start, angle_weight) {}
 
   std::size_t add(const State& s, std::size_t par) {
     const std::size_t idx = nn.insert(s);  // == verts.size() before push
@@ -51,13 +53,19 @@ PlanResult RRTConnect::solve(const State& start, const State& goal,
   PlanResult result;
 
   result.input_digest = hash::compute_input_digest(
-      space.id(), start, goal, /*env_hash=*/0, params.seed, params.position_quantum,
+      space.id(), start, goal, params.env_hash, params.seed, params.position_quantum,
       params.angle_quantum, angle_idx);
+
+  // Time is measured into stats only, never branched on (Determinism Rule #5).
+  const auto t0 = std::chrono::steady_clock::now();
 
   const auto finish = [&](Status status) -> PlanResult {
     result.status          = status;
     result.solution_digest = hash::compute_solution_digest(
         result.path, params.position_quantum, params.angle_quantum, angle_idx);
+    result.stats.solve_time_ms =
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0)
+            .count();
     return result;
   };
 
@@ -96,7 +104,7 @@ PlanResult RRTConnect::solve(const State& start, const State& goal,
   // Extend `tree` one step toward q. On success records the new node index.
   const auto extend = [&](Tree& tree, const State& q,
                           std::size_t& out_index) -> ExtendResult {
-    nn::KdTree::Neighbour near;
+    nn::KdTree::Neighbour near{};
     if (!tree.nn.nearest(q, near)) return ExtendResult::kTrapped;
     ++result.stats.nn_queries;
 
@@ -105,9 +113,9 @@ PlanResult RRTConnect::solve(const State& start, const State& goal,
     const State  q_new   = steer(q_near, q, reached);
 
     ++result.stats.collision_checks;
-    if (!is_motion_valid(q_near, q_new) || !is_valid(q_new)) {
-      return ExtendResult::kTrapped;
-    }
+    if (!is_motion_valid(q_near, q_new)) return ExtendResult::kTrapped;
+    ++result.stats.collision_checks;
+    if (!is_valid(q_new)) return ExtendResult::kTrapped;
     out_index = tree.add(q_new, near.index);
     return reached ? ExtendResult::kReached : ExtendResult::kAdvanced;
   };
@@ -123,8 +131,8 @@ PlanResult RRTConnect::solve(const State& start, const State& goal,
   };
 
   // --- bidirectional growth ---
-  Tree start_tree(dim, angle_idx);
-  Tree goal_tree(dim, angle_idx);
+  Tree start_tree(dim, angle_idx, space.angular_weight());
+  Tree goal_tree(dim, angle_idx, space.angular_weight());
   start_tree.add(start, kNil);
   goal_tree.add(goal, kNil);
 

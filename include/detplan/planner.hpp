@@ -13,6 +13,7 @@ enum class Status : std::uint8_t { kSolved, kApproximate, kTimeout, kInvalid };
 
 struct PlannerParams {
   std::uint64_t seed             = 42;
+  std::uint64_t env_hash         = 0;     // caller-supplied environment identity
   double        position_quantum = 1e-3;  // meters
   double        angle_quantum    = 1e-3;  // radians
   std::size_t   max_samples      = 10000;

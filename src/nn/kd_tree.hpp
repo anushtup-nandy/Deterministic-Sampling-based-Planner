@@ -23,8 +23,8 @@
  * the +-pi seam; proving otherwise would need per-node cell bounds the tree does
  * not track, so far-pruning is disabled on angular levels (always recurse both).
  * This is correct (never over-prunes); it only costs the pruning speed-up on
- * those levels. NN assumes UNIT angular weight (the SE2Space default); a
- * non-unit space weight would make this metric diverge from space.distance().
+ * those levels. Squared angular contributions are scaled by angular_weight so
+ * the NN metric matches the space's weighted metric (weight 1.0 is exact).
  *
  * angle_start_index defaults to "none" -> all axes linear -> RealVectorSpace
  * behaviour is bit-identical to the pure-Euclidean tree.
@@ -41,7 +41,8 @@ class KdTree {
 
   // angle_start_index: first angular axis. Default == no angular axes.
   explicit KdTree(std::size_t dim,
-                  std::size_t angle_start_index = static_cast<std::size_t>(-1));
+                  std::size_t angle_start_index = static_cast<std::size_t>(-1),
+                  double      angular_weight    = 1.0);
 
   // Insert a point; returns the node_index assigned
   std::size_t insert(const State& point);
@@ -65,19 +66,17 @@ class KdTree {
     std::size_t right = kNil;
   };
 
-  // Recursive NN search
-  void search(std::size_t node, const State& query, std::size_t depth,
-              std::size_t& best_index, double& best_sq) const;
-
-  // Recursive radius search
-  void search_radius(std::size_t node, const State& query, std::size_t depth,
-                     double radius_sq, std::vector<Neighbour>& hits) const;
+  // Iterative depth-first search. `visit` sees (node_index, dist_sq) for every
+  // non-pruned node; `bound_sq` returns the current prune threshold.
+  template <typename Visit, typename BoundSq>
+  void search(const State& query, Visit&& visit, BoundSq&& bound_sq) const;
 
   double dist_sq(const State& a, const State& b) const;
 
   std::size_t       dim_;
   std::size_t       angle_start_;  // axes >= this are angular (SO(2))
-  std::vector<Node> nodes_;        // nodes_[i].point has node_index i
+  double            angular_weight_;
+  std::vector<Node> nodes_;  // nodes_[i].point has node_index i
   std::size_t       root_ = kNil;
 };
 

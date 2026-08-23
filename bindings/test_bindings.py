@@ -1,0 +1,41 @@
+"""Binding smoke test: a Python validity callback must reproduce the C++ golden digests."""
+import detplan as dp
+
+GOLDEN_INPUT = 0xED6219FE5277810E
+GOLDEN_SOLUTION = 0x83378E206A7C81E2
+
+
+def free(s: dp.State) -> bool:
+    x, y = s.values[0], s.values[1]
+    return not (4.0 <= x <= 6.0 and 4.0 <= y <= 6.0)
+
+
+def motion(a: dp.State, b: dp.State, steps: int = 32) -> bool:
+    return all(
+        free(dp.State([a.values[0] + (b.values[0] - a.values[0]) * i / steps,
+                       a.values[1] + (b.values[1] - a.values[1]) * i / steps]))
+        for i in range(steps + 1)
+    )
+
+
+def main() -> None:
+    space = dp.RealVectorSpace(dp.Bounds([0.0, 0.0], [10.0, 10.0]))
+    params = dp.PlannerParams()
+    params.seed = 42
+    params.max_samples = 5000
+
+    start, goal = dp.State([1.0, 1.0]), dp.State([9.0, 9.0])
+    r1 = dp.RRTConnect().solve(start, goal, space, free, motion, params)
+    r2 = dp.RRTConnect().solve(start, goal, space, free, motion, params)
+
+    assert r1.status == dp.Status.SOLVED
+    assert (r1.input_digest, r1.solution_digest) == (r2.input_digest, r2.solution_digest)
+    assert r1.input_digest == GOLDEN_INPUT, hex(r1.input_digest)
+    assert r1.solution_digest == GOLDEN_SOLUTION, hex(r1.solution_digest)
+    assert len(r1.path) >= 2 and r1.cost > 0.0
+    print(f"detplan {dp.__version__}: Python digests match C++ golden master "
+          f"(path={len(r1.path)} wp, cost={r1.cost:.4f})")
+
+
+if __name__ == "__main__":
+    main()

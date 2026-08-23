@@ -26,4 +26,10 @@ detplan_add_test(test_metamorphic)
 detplan_add_test(test_golden_master)
 detplan_add_test(test_prng_portability)
 detplan_add_test(test_halton_determinism)
+detplan_add_test(test_sobol_determinism)
 detplan_add_test(test_edge_cases)
+
+# T1 across restarts: two fork-execs of the golden-master binary must agree.
+add_test(NAME test_cross_restart
+         COMMAND ${CMAKE_COMMAND} -DBIN=$<TARGET_FILE:test_golden_master>
+                 -P ${CMAKE_CURRENT_SOURCE_DIR}/cross_restart.cmake)

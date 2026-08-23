@@ -19,8 +19,9 @@ cmake-build-*/
 # Session logs (local only)
 logs/
 
-# Docs (generated / local drafts)
-docs/
+# Docs are published via mkdocs (was: docs/)
+# docs/
+/site/
 CLAUDE.md
 GEMINI.md
 # Python
@@ -34,3 +35,6 @@ dist/
 *.a
 *.so
 *.dylib
+
+# files
+docs/PLAN.md

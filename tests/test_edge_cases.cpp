@@ -122,3 +122,27 @@ TEST(EdgeCases, KdTreeNearestOnEmptyReturnsFalse) {
   EXPECT_TRUE(tree.empty());
   EXPECT_EQ(tree.size(), 0u);
 }
+
+TEST(EdgeCases, DPRMStarRejectsDimensionMismatch) {
+  State start3;
+  start3.values = {1.0, 1.0, 1.0};
+  DPRMStar         planner;
+  const PlanResult r = planner.solve(start3, p2(9.0, 9.0), square(), kAllFree,
+                                     kAllMotionFree, default_params());
+  EXPECT_EQ(r.status, Status::kInvalid);
+  EXPECT_TRUE(r.path.empty());
+}
+
+// env_hash participates in input_digest; changing it must change the digest.
+TEST(EdgeCases, EnvHashChangesInputDigest) {
+  PlannerParams a = default_params();
+  PlannerParams b = default_params();
+  b.env_hash      = 0xDEADBEEF;
+  RRTConnect       planner;
+  const PlanResult ra =
+      planner.solve(p2(1.0, 1.0), p2(9.0, 9.0), square(), kAllFree, kAllMotionFree, a);
+  const PlanResult rb =
+      planner.solve(p2(1.0, 1.0), p2(9.0, 9.0), square(), kAllFree, kAllMotionFree, b);
+  EXPECT_NE(ra.input_digest, rb.input_digest);
+  EXPECT_EQ(ra.solution_digest, rb.solution_digest);  // same problem, same path
+}
