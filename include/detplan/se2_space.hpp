@@ -33,6 +33,7 @@ class SE2Space : public StateSpace {
   void          enforce_bounds(State& s) const override;
   std::uint64_t id() const override;
   std::size_t   angle_start_index() const override;
+  double        angular_weight() const override { return angular_weight_; }
 
  private:
   Bounds bounds_;

@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {"major": 3, "minor": 21},
+  "configurePresets": [
+    {
+      "name": "release",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Release"}
+    },
+    {
+      "name": "dev",
+      "binaryDir": "${sourceDir}/build-dev",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"}
+    },
+    {
+      "name": "san",
+      "binaryDir": "${sourceDir}/build-san",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "DETPLAN_SANITIZE": "ON"}
+    },
+    {
+      "name": "cov",
+      "binaryDir": "${sourceDir}/build-cov",
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "DETPLAN_COVERAGE": "ON"}
+    }
+  ],
+  "buildPresets": [
+    {"name": "release", "configurePreset": "release"},
+    {"name": "dev", "configurePreset": "dev"},
+    {"name": "san", "configurePreset": "san"},
+    {"name": "cov", "configurePreset": "cov"}
+  ],
+  "testPresets": [
+    {"name": "release", "configurePreset": "release", "output": {"outputOnFailure": true}},
+    {"name": "dev", "configurePreset": "dev", "output": {"outputOnFailure": true}},
+    {"name": "san", "configurePreset": "san", "output": {"outputOnFailure": true}},
+    {"name": "cov", "configurePreset": "cov", "output": {"outputOnFailure": true}}
+  ]
+}

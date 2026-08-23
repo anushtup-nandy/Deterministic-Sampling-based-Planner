@@ -30,52 +30,103 @@ Use cases:
 ## Build
 
 ```bash
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-ctest --test-dir build
+cmake --preset release
+cmake --build --preset release
+ctest --preset release
 ```
 
-Requirements: C++17 compiler (GCC 9+, Clang 10+, MSVC 2019+), CMake 3.20+.
+Requirements: C++17 compiler (GCC 9+, Clang 10+, MSVC 2019+), CMake 3.21+.
+Other presets: `dev` (Debug + compile_commands), `san` (ASan+UBSan), `cov` (coverage).
+
+Optional targets (all `OFF` by default):
+
+| CMake option | Builds |
+|---|---|
+| `DETPLAN_BUILD_EXAMPLES` | `examples/` — R², SE(2), and digest-pinning programs |
+| `DETPLAN_BUILD_BENCHMARKS` | `benchmarks/bench_rrt_vs_dprm` (Google Benchmark) |
+| `DETPLAN_BUILD_BINDINGS` | Python module via nanobind |
+| `DETPLAN_BUILD_FUZZERS` | libFuzzer harness on the `solve()` surface (Clang) |
 
 ## Quick Example
 
 ```cpp
-#include <detplan/planner.hpp>
-#include <detplan/state.hpp>
+#include <detplan/real_vector_space.hpp>
+#include <detplan/rrt_connect.hpp>
 
-// 1. Define your collision checker
-detplan::ValidityFn is_valid = [](const detplan::State& s) {
-    // return true if state is collision-free
-};
+using namespace detplan;
 
-// 2. Pick a space and planner
-// RealVectorSpace<2> space;
-// RRTConnect planner;
+int main() {
+  RealVectorSpace space(Bounds{{0.0, 0.0}, {10.0, 10.0}});
 
-// 3. Solve — pure function, deterministic
-// auto result = planner.solve(start, goal, space, is_valid, motion_valid, params);
-// result.solution_digest is identical across runs
+  ValidityFn is_valid = [](const State& s) {
+    return !(s[0] >= 4.0 && s[0] <= 6.0 && s[1] >= 4.0 && s[1] <= 6.0);
+  };
+  MotionValidityFn motion_valid = [&](const State& a, const State& b) {
+    for (int i = 0; i <= 32; ++i) {
+      State m;
+      m.values = {a[0] + (b[0] - a[0]) * i / 32.0, a[1] + (b[1] - a[1]) * i / 32.0};
+      if (!is_valid(m)) return false;
+    }
+    return true;
+  };
+
+  PlannerParams params;
+  params.seed     = 42;
+  params.env_hash = 0x1234;  // your environment's identity, folded into input_digest
+
+  RRTConnect planner;
+  State      start{{1.0, 1.0}}, goal{{9.0, 9.0}};
+  auto r = planner.solve(start, goal, space, is_valid, motion_valid, params);
+  // r.solution_digest is identical across runs, restarts, and machines (T1)
+}
+```
+
+### Python
+
+Build with `-DDETPLAN_BUILD_BINDINGS=ON`, then:
+
+```python
+import detplan as dp
+
+space = dp.RealVectorSpace(dp.Bounds([0.0, 0.0], [10.0, 10.0]))
+params = dp.PlannerParams()
+params.seed = 42
+
+free = lambda s: not (4.0 <= s.values[0] <= 6.0 and 4.0 <= s.values[1] <= 6.0)
+motion = lambda a, b: all(
+    free(dp.State([a.values[0] + (b.values[0] - a.values[0]) * i / 32,
+                   a.values[1] + (b.values[1] - a.values[1]) * i / 32]))
+    for i in range(33))
+
+r = dp.RRTConnect().solve(dp.State([1.0, 1.0]), dp.State([9.0, 9.0]),
+                          space, free, motion, params)
+# a Python callback produces the SAME digests as the C++ golden master
 ```
 
 ## Project Structure
 
 ```
 include/detplan/   Public headers (interfaces + POD structs)
-src/               Compiled core (PRNG, samplers, NN, planners, hashing)
+src/               Compiled core (PRNG, Halton/Sobol samplers, NN, planners, hashing)
 tests/             Determinism test suite (headline, golden master, metamorphic)
-benchmarks/        Performance benchmarks
+examples/          Runnable examples (R2 RRT, SE(2) D-PRM*, CI digest pinning, Python)
+benchmarks/        Google Benchmark: RRT-Connect vs D-PRM*
 bindings/          Python bindings (nanobind)
-adapters/          Optional collision adapters (FCL)
+fuzz/              libFuzzer harness (never crashes, digests stable, paths valid)
+docs/              mkdocs-material site (determinism inventory, spec, architecture)
 ```
 
 ## Testing
 
-Every `PlanResult` carries a `solution_digest` — a hash over the quantised waypoint sequence. The test suite verifies:
+Every `PlanResult` carries a `solution_digest` — a hash over the quantised waypoint sequence — and an `input_digest` over `(space id, start, goal, env_hash, seed, quanta)`. The test suite verifies:
 
 - **Headline property:** N runs of the same query produce identical digests.
+- **Cross-restart:** separate processes (fresh ASLR) produce identical digests.
 - **Golden master:** Digests match checked-in reference values. A digest change is a major version bump.
 - **Metamorphic:** Translating a problem translates the solution.
-- **Sanitizers:** ASan, UBSan, and coverage in CI.
+- **Cross-language:** the Python bindings reproduce the C++ golden digests.
+- **Fuzzing:** libFuzzer asserts no crashes, digest stability, and waypoint validity.
+- **Sanitizers:** ASan, UBSan, clang-tidy, and a ≥90% coverage gate in CI.
 
 ## License
 

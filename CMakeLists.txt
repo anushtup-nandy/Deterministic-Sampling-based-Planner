@@ -12,10 +12,12 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Options.
 option(DETPLAN_BUILD_TESTS      "Build unit & determinism tests"  ON)
+option(DETPLAN_BUILD_EXAMPLES   "Build example programs"          OFF)
 option(DETPLAN_BUILD_BENCHMARKS "Build Google Benchmark targets"  OFF)
 option(DETPLAN_BUILD_BINDINGS   "Build nanobind Python bindings"  OFF)
 option(DETPLAN_BUILD_ADAPTERS   "Build optional adapters (FCL)"   OFF)
 option(DETPLAN_SANITIZE         "Build with AddressSanitizer + UBSan" OFF)
+option(DETPLAN_BUILD_FUZZERS    "Build libFuzzer targets (Clang only)" OFF)
 option(DETPLAN_COVERAGE         "Build with coverage instrumentation" OFF)
 
 # Sanitizers / coverage are applied directory-wide (here, before any target is
@@ -63,4 +65,12 @@ endif()
 
 if(DETPLAN_BUILD_ADAPTERS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/adapters/CMakeLists.txt")
     add_subdirectory(adapters)
+endif()
+
+if(DETPLAN_BUILD_FUZZERS)
+    add_subdirectory(fuzz)
+endif()
+
+if(DETPLAN_BUILD_EXAMPLES)
+    add_subdirectory(examples)
 endif()

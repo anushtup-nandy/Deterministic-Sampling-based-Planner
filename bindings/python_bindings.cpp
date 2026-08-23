@@ -1,0 +1,88 @@
+#include <nanobind/nanobind.h>
+#include <nanobind/stl/function.h>
+#include <nanobind/stl/vector.h>
+
+#include <detplan/dprm_star.hpp>
+#include <detplan/real_vector_space.hpp>
+#include <detplan/rrt_connect.hpp>
+#include <detplan/se2_space.hpp>
+#include <detplan/version.hpp>
+
+namespace nb = nanobind;
+using namespace detplan;
+
+NB_MODULE(detplan, m) {
+  m.doc()               = "Deterministic sampling-based motion planning";
+  m.attr("__version__") = DETPLAN_VERSION;
+
+  nb::class_<State>(m, "State")
+      .def(nb::init<>())
+      .def("__init__",
+           [](State* s, std::vector<double> v) { new (s) State{std::move(v)}; })
+      .def_rw("values", &State::values)
+      .def("dim", &State::dim);
+
+  nb::class_<Bounds>(m, "Bounds")
+      .def(nb::init<>())
+      .def("__init__",
+           [](Bounds* b, std::vector<double> low, std::vector<double> high) {
+             new (b) Bounds{std::move(low), std::move(high)};
+           })
+      .def_rw("low", &Bounds::low)
+      .def_rw("high", &Bounds::high);
+
+  nb::enum_<Status>(m, "Status")
+      .value("SOLVED", Status::kSolved)
+      .value("APPROXIMATE", Status::kApproximate)
+      .value("TIMEOUT", Status::kTimeout)
+      .value("INVALID", Status::kInvalid);
+
+  nb::class_<PlannerParams>(m, "PlannerParams")
+      .def(nb::init<>())
+      .def_rw("seed", &PlannerParams::seed)
+      .def_rw("env_hash", &PlannerParams::env_hash)
+      .def_rw("position_quantum", &PlannerParams::position_quantum)
+      .def_rw("angle_quantum", &PlannerParams::angle_quantum)
+      .def_rw("max_samples", &PlannerParams::max_samples)
+      .def_rw("goal_bias", &PlannerParams::goal_bias)
+      .def_rw("step_size", &PlannerParams::step_size)
+      .def_rw("connection_gamma", &PlannerParams::connection_gamma);
+
+  nb::class_<PlannerStats>(m, "PlannerStats")
+      .def_ro("samples_drawn", &PlannerStats::samples_drawn)
+      .def_ro("nn_queries", &PlannerStats::nn_queries)
+      .def_ro("collision_checks", &PlannerStats::collision_checks)
+      .def_ro("nodes_in_tree", &PlannerStats::nodes_in_tree)
+      .def_ro("solve_time_ms", &PlannerStats::solve_time_ms);
+
+  nb::class_<PlanResult>(m, "PlanResult")
+      .def_ro("status", &PlanResult::status)
+      .def_ro("path", &PlanResult::path)
+      .def_ro("cost", &PlanResult::cost)
+      .def_ro("input_digest", &PlanResult::input_digest)
+      .def_ro("solution_digest", &PlanResult::solution_digest)
+      .def_ro("stats", &PlanResult::stats);
+
+  nb::class_<StateSpace>(m, "StateSpace");
+  nb::class_<RealVectorSpace, StateSpace>(m, "RealVectorSpace").def(nb::init<Bounds>());
+  nb::class_<SE2Space, StateSpace>(m, "SE2Space")
+      .def(nb::init<Bounds, double>(), nb::arg("bounds"),
+           nb::arg("angular_weight") = 1.0);
+
+  const auto bind_planner = [&m](auto tag, const char* name) {
+    using P = decltype(tag);
+    nb::class_<P>(m, name)
+        .def(nb::init<>())
+        .def(
+            "solve",
+            [](P& self, const State& start, const State& goal, const StateSpace& space,
+               const ValidityFn& is_valid, const MotionValidityFn& is_motion_valid,
+               const PlannerParams& params) {
+              return self.solve(start, goal, space, is_valid, is_motion_valid, params);
+            },
+            nb::arg("start"), nb::arg("goal"), nb::arg("space"), nb::arg("is_valid"),
+            nb::arg("is_motion_valid"), nb::arg("params"));
+  };
+  bind_planner(RRTConnect{}, "RRTConnect");
+  bind_planner(DPRMStar{}, "DPRMStar");
+}

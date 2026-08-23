@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to detplan are documented here. Format: [Keep a
+Changelog](https://keepachangelog.com/en/1.1.0/); versioning: SemVer, with one
+extra rule — **any change to a golden solution digest is a major bump**, even
+if no API changed.
+
+## [Unreleased]
+
+### Added
+- `PlannerParams::env_hash` — caller-supplied environment identity folded into
+  `input_digest` (default `0` keeps existing digests unchanged).
+- `StateSpace::angular_weight()` threaded into the k-d tree, so nearest-neighbour
+  queries match a weighted SE(2) metric.
+- `PlannerStats::solve_time_ms` now measured (never branched on).
+- Sobol sampler (`src/sampling/sobol.*`).
+- Cross-restart T1 test, benchmarks, fuzz target, CI: Windows/MSVC cell,
+  T2 cross-cell digest comparison, clang-tidy job.
+- `examples/` (R² RRT-Connect, SE(2) D-PRM*, digest-pinning regression pattern,
+  Python) behind `DETPLAN_BUILD_EXAMPLES`; docs Usage page generated from them.
+
+### Fixed
+- `DPRMStar::solve` rejects dimension-mismatched start/goal (was UB-adjacent).
+- `collision_checks` stat counts each predicate call.
+- k-d tree searches are iterative — no stack overflow on degenerate insert order.
+
+## [0.1.0] — 2026-06-28
+
+Initial release: deterministic RRT-Connect and D-PRM* over `RealVectorSpace`
+and `SE2Space`, portable PRNG/Halton sampling, FNV-1a provenance digests,
+determinism test suite (headline, golden master, metamorphic), CI with
+sanitizers and coverage gate.

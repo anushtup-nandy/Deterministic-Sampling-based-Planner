@@ -98,3 +98,25 @@ TEST(KdTreeSO2, DeterministicAcrossRepeats) {
     }
   }
 }
+
+// Weighted metric: candidates A=(0.5, 0) (linear-near) vs B=(0, 1.0)
+// (angular-near). d(q,A)^2 = 0.25; d(q,B)^2 = w * 1.0. Weight 0.1 -> B wins,
+// weight 1 -> A wins: the tree must follow the space's weighted metric.
+TEST(KdTreeSO2, AngularWeightMatchesSpaceMetric) {
+  const State q = pt(0.0, 0.0);
+
+  KdTree unit(2, 1, 1.0);
+  unit.insert(pt(0.5, 0.0));  // A (index 0)
+  unit.insert(pt(0.0, 1.0));  // B (index 1)
+  KdTree::Neighbour n;
+  ASSERT_TRUE(unit.nearest(q, n));
+  EXPECT_EQ(n.index, 0u);
+  EXPECT_DOUBLE_EQ(n.distance, 0.5);
+
+  KdTree weighted(2, 1, 0.1);
+  weighted.insert(pt(0.5, 0.0));
+  weighted.insert(pt(0.0, 1.0));
+  ASSERT_TRUE(weighted.nearest(q, n));
+  EXPECT_EQ(n.index, 1u);
+  EXPECT_DOUBLE_EQ(n.distance, std::sqrt(0.1));
+}

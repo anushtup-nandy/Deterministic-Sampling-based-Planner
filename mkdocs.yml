@@ -1,0 +1,21 @@
+site_name: detplan
+site_description: Deterministic sampling-based motion planning in C++17
+repo_url: https://github.com/anushtup-nandy/Deterministic-Sampling-based-Planner
+theme:
+  name: material
+  palette:
+    scheme: slate
+    primary: teal
+markdown_extensions:
+  - admonition
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.superfences
+  - tables
+extra_javascript:
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+nav:
+  - Home: index.md
+  - Usage: usage.md
+  - Determinism: determinism.md
+  - Design rationale: Planner_math.md

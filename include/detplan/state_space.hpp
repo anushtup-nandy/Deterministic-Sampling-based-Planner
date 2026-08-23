@@ -23,6 +23,9 @@ class StateSpace {
 
   // Index of the first angular component. Components [angle_start_index, dim)
   virtual std::size_t angle_start_index() const { return dim(); }
+
+  // Weight applied to squared angular differences in the metric.
+  virtual double angular_weight() const { return 1.0; }
 };
 
 }  // namespace detplan

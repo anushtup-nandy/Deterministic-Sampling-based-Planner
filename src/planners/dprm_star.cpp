@@ -5,6 +5,7 @@
 #include "../hash/digest.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <limits>
 #include <queue>
@@ -73,17 +74,24 @@ PlanResult DPRMStar::solve(const State& start, const State& goal, const StateSpa
   PlanResult result;
 
   result.input_digest = hash::compute_input_digest(
-      space.id(), start, goal, /*env_hash=*/0, params.seed, params.position_quantum,
+      space.id(), start, goal, params.env_hash, params.seed, params.position_quantum,
       params.angle_quantum, angle_idx);
+
+  // Time is measured into stats only, never branched on (Determinism Rule #5).
+  const auto t0 = std::chrono::steady_clock::now();
 
   const auto finish = [&](Status status) -> PlanResult {
     result.status          = status;
     result.solution_digest = hash::compute_solution_digest(
         result.path, params.position_quantum, params.angle_quantum, angle_idx);
+    result.stats.solve_time_ms =
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0)
+            .count();
     return result;
   };
 
   if (dim == 0) return finish(Status::kInvalid);
+  if (start.dim() != dim || goal.dim() != dim) return finish(Status::kInvalid);
   if (!is_valid(start) || !is_valid(goal)) return finish(Status::kInvalid);
 
   const Bounds bounds = space.bounds();
@@ -117,7 +125,7 @@ PlanResult DPRMStar::solve(const State& start, const State& goal, const StateSpa
   const double r_n = connection_radius(n, dim, bounds, params.connection_gamma);
 
   // --- Roadmap construction (radius-connect; sorted adjacency) ---
-  nn::KdTree nn(dim, angle_idx);
+  nn::KdTree nn(dim, angle_idx, space.angular_weight());
   for (const State& m : milestones) nn.insert(m);
 
   std::vector<std::vector<Edge>>     adj(n);

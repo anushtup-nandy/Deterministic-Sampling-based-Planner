@@ -5,7 +5,7 @@ add_library(detplan STATIC
 
     # Sampling.
     sampling/halton.cpp
-    # sampling/sobol.cpp         # TODO
+    sampling/sobol.cpp
 
     # Nearest-neighbour.
     nn/kd_tree.cpp
@@ -23,10 +23,15 @@ add_library(detplan STATIC
     hash/digest.cpp
 )
 
+# SemVer macros generated from project(VERSION ...).
+configure_file(${PROJECT_SOURCE_DIR}/include/detplan/version.hpp.in
+               ${PROJECT_BINARY_DIR}/include/detplan/version.hpp @ONLY)
+
 # Public headers: consumers #include <detplan/...>. Private include of src/
 target_include_directories(detplan
     PUBLIC
         $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+        $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/include>
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}
@@ -43,6 +48,10 @@ install(TARGETS detplan
 )
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/detplan
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+    PATTERN "*.in" EXCLUDE
+)
+install(FILES ${PROJECT_BINARY_DIR}/include/detplan/version.hpp
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/detplan
 )
 install(EXPORT detplanTargets
     FILE      detplanConfig.cmake
