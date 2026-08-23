@@ -39,6 +39,9 @@ target_include_directories(detplan
 
 detplan_apply_flags(detplan)
 
+# PIC so the static lib can link into shared objects
+set_target_properties(detplan PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 # Install / export rules.
 include(GNUInstallDirs)
 install(TARGETS detplan
