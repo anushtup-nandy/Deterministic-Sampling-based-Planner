@@ -4,6 +4,8 @@ A deterministic sampling-based motion planning library in C++17.
 
 **Guarantee:** identical `(start, goal, environment, seed)` produces a byte-identical path, every run, forever.
 
+![Two independent runs produce byte-identical paths](docs/assets/deterministic_paths.png)
+
 ## Why
 
 Sampling-based planners (RRT, PRM) rely on randomness. "Just set a seed" does not make them deterministic — non-determinism hides in distribution implementations, container iteration order, NN tie-breaking, FP reduction order, and transcendental functions. detplan closes all of these.
@@ -125,6 +127,7 @@ Every `PlanResult` carries a `solution_digest` — a hash over the quantised way
 - **Golden master:** Digests match checked-in reference values. A digest change is a major version bump.
 - **Metamorphic:** Translating a problem translates the solution.
 - **Cross-language:** the Python bindings reproduce the C++ golden digests.
+- **Differential vs OMPL:** on 3 fixed scenes, paths are independently re-checked for collisions and cost lands within 1.6× of OMPL RRT-Connect's simplified median (D-PRM* is within ~1% in practice).
 - **Fuzzing:** libFuzzer asserts no crashes, digest stability, and waypoint validity.
 - **Sanitizers:** ASan, UBSan, clang-tidy, and a ≥90% coverage gate in CI.
 

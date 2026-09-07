@@ -33,3 +33,16 @@ detplan_add_test(test_edge_cases)
 add_test(NAME test_cross_restart
          COMMAND ${CMAKE_COMMAND} -DBIN=$<TARGET_FILE:test_golden_master>
                  -P ${CMAKE_CURRENT_SOURCE_DIR}/cross_restart.cmake)
+
+# Differential validity vs OMPL (spec 5.4). Opt-in: needs an OMPL install.
+if(DETPLAN_DIFFERENTIAL)
+    find_package(ompl REQUIRED)
+    add_executable(test_ompl_differential test_ompl_differential.cpp)
+    if(TARGET ompl::ompl)
+        target_link_libraries(test_ompl_differential PRIVATE detplan GTest::gtest_main ompl::ompl)
+    else()
+        target_include_directories(test_ompl_differential PRIVATE ${OMPL_INCLUDE_DIRS})
+        target_link_libraries(test_ompl_differential PRIVATE detplan GTest::gtest_main ${OMPL_LIBRARIES})
+    endif()
+    add_test(NAME test_ompl_differential COMMAND test_ompl_differential)
+endif()

@@ -1,5 +1,7 @@
 # detplan
 
+![Two independent runs produce byte-identical paths](assets/deterministic_paths.png)
+
 A deterministic sampling-based motion planning library in C++17.
 
 **Guarantee:** identical `(start, goal, environment, seed)` produces a
