@@ -130,8 +130,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      # libompl-dev's exported CMake target references Boost dev symlinks it
+      # does not itself depend on (Debian packaging gap) -- install them too.
       - name: Install OMPL
-        run: sudo apt-get update && sudo apt-get install -y libompl-dev
+        run: sudo apt-get update && sudo apt-get install -y libompl-dev libboost-all-dev
       - name: Configure
         run: cmake -B build-diff -DCMAKE_BUILD_TYPE=Release -DDETPLAN_DIFFERENTIAL=ON
       - name: Build
