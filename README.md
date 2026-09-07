@@ -4,6 +4,8 @@ A deterministic sampling-based motion planning library in C++17.
 
 **Guarantee:** identical `(start, goal, environment, seed)` produces a byte-identical path, every run, forever.
 
+**Docs:** <https://anushtup-nandy.github.io/Deterministic-Sampling-based-Planner/>
+
 ![Two independent runs produce byte-identical paths](docs/assets/deterministic_paths.png)
 
 ## Why
