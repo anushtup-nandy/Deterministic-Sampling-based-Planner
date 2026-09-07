@@ -13,6 +13,14 @@ repeats), `test_cross_restart` (separate processes), and `test_golden_master`
 (digests frozen as checked-in constants). T2 is tracked informationally by the
 CI job that diffs golden digests across matrix cells.
 
+## Deterministic, but is it good?
+
+Determinism alone could hide a bad planner. The differential suite
+(`DETPLAN_DIFFERENTIAL=ON`, run in CI against `libompl-dev`) plans 3 fixed
+scenes, independently re-checks every detplan segment for collisions, and
+bounds cost against OMPL RRT-Connect's simplified median — D-PRM* lands within
+~1% of it in practice.
+
 ## The non-determinism inventory
 
 Each item is both a hazard and a test target.

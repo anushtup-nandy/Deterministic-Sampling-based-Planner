@@ -18,6 +18,8 @@ if no API changed.
   T2 cross-cell digest comparison, clang-tidy job.
 - `examples/` (R² RRT-Connect, SE(2) D-PRM*, digest-pinning regression pattern,
   Python) behind `DETPLAN_BUILD_EXAMPLES`; docs Usage page generated from them.
+- Differential validity vs OMPL (3 fixed scenes) behind `DETPLAN_DIFFERENTIAL`,
+  run in CI; `examples/visualize.py` renders the README figure.
 
 ### Fixed
 - `DPRMStar::solve` rejects dimension-mismatched start/goal (was UB-adjacent).

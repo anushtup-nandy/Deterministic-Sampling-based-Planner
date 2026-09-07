@@ -121,6 +121,26 @@ jobs:
       - name: Fuzz
         run: ./build-fuzz/fuzz/fuzz_solve -max_total_time=60 -print_final_stats=1
 
+  # ------------------------------------------------------------------ differential
+  # Spec 5.4: validity parity vs OMPL on 3 fixed scenes -- detplan paths are
+  # independently collision-checked and cost-bounded against OMPL's median.
+  differential:
+    name: differential validity vs OMPL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # libompl-dev's exported CMake target references Boost dev symlinks it
+      # does not itself depend on (Debian packaging gap) -- install them too.
+      - name: Install OMPL
+        run: sudo apt-get update && sudo apt-get install -y libompl-dev libboost-all-dev
+      - name: Configure
+        run: cmake -B build-diff -DCMAKE_BUILD_TYPE=Release -DDETPLAN_DIFFERENTIAL=ON
+      - name: Build
+        run: cmake --build build-diff --parallel
+      - name: Run
+        run: ctest --test-dir build-diff -R test_ompl_differential --output-on-failure
+
   # ------------------------------------------------------------------ determinism rules
   # Determinism Rules 1-4: no <random> distributions, no unordered containers,
   # no std::hash, no threading/parallelism in the algorithmic core (src/).

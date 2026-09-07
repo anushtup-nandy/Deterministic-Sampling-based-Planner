@@ -18,6 +18,7 @@ option(DETPLAN_BUILD_BINDINGS   "Build nanobind Python bindings"  OFF)
 option(DETPLAN_BUILD_ADAPTERS   "Build optional adapters (FCL)"   OFF)
 option(DETPLAN_SANITIZE         "Build with AddressSanitizer + UBSan" OFF)
 option(DETPLAN_BUILD_FUZZERS    "Build libFuzzer targets (Clang only)" OFF)
+option(DETPLAN_DIFFERENTIAL     "Build OMPL differential-validity test" OFF)
 option(DETPLAN_COVERAGE         "Build with coverage instrumentation" OFF)
 
 # Sanitizers / coverage are applied directory-wide (here, before any target is

@@ -1,21 +1,76 @@
 site_name: detplan
 site_description: Deterministic sampling-based motion planning in C++17
+site_url: https://anushtup-nandy.github.io/Deterministic-Sampling-based-Planner/
 repo_url: https://github.com/anushtup-nandy/Deterministic-Sampling-based-Planner
+repo_name: anushtup-nandy/detplan
+edit_uri: edit/main/docs/
+
 theme:
   name: material
+  icon:
+    logo: material/vector-polyline
+    repo: fontawesome/brands/github
   palette:
-    scheme: slate
-    primary: teal
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: deep orange
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: deep orange
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+    - content.action.edit
+
 markdown_extensions:
   - admonition
+  - attr_list
+  - md_in_html
+  - footnotes
+  - tables
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.snippets
   - pymdownx.arithmatex:
       generic: true
-  - pymdownx.superfences
-  - tables
+
 extra_javascript:
   - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
 nav:
   - Home: index.md
-  - Usage: usage.md
-  - Determinism: determinism.md
-  - Design rationale: Planner_math.md
+  - Getting started: getting-started.md
+  - Guide:
+      - Planning basics: guide/planning.md
+      - SE(2) planning: guide/se2.md
+      - Digest pinning in CI: guide/digest-pinning.md
+      - Python bindings: guide/python.md
+  - Reference:
+      - API: reference/api.md
+      - Build & CMake options: reference/build.md
+  - Explanation:
+      - Determinism: determinism.md
+      - Validation & benchmarks: validation.md
+      - Design rationale: Planner_math.md
+  - Project:
+      - Contributing: contributing.md
+      - Changelog: changelog.md
