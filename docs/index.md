@@ -80,4 +80,4 @@ quanta)`. A digest change is, by definition, a **major version bump**.
 - **Debugging** — reproduce failures exactly.
 - **Deterministic replay** — `solve()` is a pure function, safe inside simulation harnesses.
 
-Licensed under [Apache-2.0](https://github.com/anushtup-nandy/Deterministic-Sampling-based-Planner/blob/main/LICENSE).
+Licensed under [MIT](https://github.com/anushtup-nandy/Deterministic-Sampling-based-Planner/blob/main/LICENSE).

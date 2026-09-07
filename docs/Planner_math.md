@@ -192,5 +192,5 @@ Scoped so there is an _announceable_ artifact even if weeks 3–4 slip. MVP is e
 
 - Header-only core vs compiled? (Leaning compiled core + thin headers, for the FP-flag control T2 needs.)
 - Name. (Candidates to bikeshed later; lead with the determinism framing whatever it is.)
-- License: Apache-2.0 (patent grant, friendlier for industrial adopters) vs MIT.
+- License: ~~Apache-2.0 vs MIT~~ — **decided 2026-09-08: MIT** (owner preference; relicensed while sole-author).
 - Whether the goal-region abstraction is a `ValidityFn` on the goal or a first-class `GoalRegion` (affects the API's longevity).

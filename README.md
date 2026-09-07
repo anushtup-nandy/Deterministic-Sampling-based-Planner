@@ -135,4 +135,4 @@ Every `PlanResult` carries a `solution_digest` — a hash over the quantised way
 
 ## License
 
-Apache-2.0
+MIT
