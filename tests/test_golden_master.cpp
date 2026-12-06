@@ -4,6 +4,7 @@
 #include <detplan/rrt_connect.hpp>
 #include <detplan/real_vector_space.hpp>
 #include <detplan/se2_space.hpp>
+#include <detplan/world.hpp>
 
 #include <cstdint>
 #include <iostream>
@@ -102,13 +103,27 @@ PlanResult dprm_se2() {
   return planner.solve(p3(1.0, 1.0, 0.0), p3(9.0, 9.0, 1.5), space, yes, yes2, params);
 }
 
+// 3D wall with a gap at y in (8, 10]; also pins the World::hash() byte layout.
+PlanResult rrt_r3_world() {
+  RealVectorSpace space(Bounds{{0.0, 0.0, 0.0}, {10.0, 10.0, 10.0}});
+  World           world(3);
+  world.add_box({4.0, 0.0, 0.0}, {6.0, 8.0, 10.0});
+  PlannerParams params;
+  params.seed        = 7;
+  params.max_samples = 5000;
+  RRTConnect planner;
+  return solve(planner, p3(1.0, 1.0, 1.0), p3(9.0, 1.0, 1.0), space, world, params);
+}
+
 // --- checked-in golden digests (placeholders; filled from GOLDEN_DUMP) ---
-constexpr std::uint64_t kRrtR2Input      = 0xed6219fe5277810e;
-constexpr std::uint64_t kRrtR2Solution   = 0x83378e206a7c81e2;
-constexpr std::uint64_t kDprmR2Input     = 0xbd8aed754e34620d;
-constexpr std::uint64_t kDprmR2Solution  = 0x9336014b20140b5b;
-constexpr std::uint64_t kDprmSe2Input    = 0xa85746e8d2e6358e;
-constexpr std::uint64_t kDprmSe2Solution = 0x52894e9e4f3c4705;
+constexpr std::uint64_t kRrtR2Input         = 0xed6219fe5277810e;
+constexpr std::uint64_t kRrtR2Solution      = 0x83378e206a7c81e2;
+constexpr std::uint64_t kDprmR2Input        = 0xbd8aed754e34620d;
+constexpr std::uint64_t kDprmR2Solution     = 0x9336014b20140b5b;
+constexpr std::uint64_t kDprmSe2Input       = 0xa85746e8d2e6358e;
+constexpr std::uint64_t kDprmSe2Solution    = 0x52894e9e4f3c4705;
+constexpr std::uint64_t kRrtR3WorldInput    = 0xb6b17702afa6c1f1;
+constexpr std::uint64_t kRrtR3WorldSolution = 0x140010faa54fd4cd;
 
 }  // namespace
 
@@ -128,4 +143,10 @@ TEST(GoldenMaster, DPRMStarSE2) {
   const PlanResult r = dprm_se2();
   ASSERT_EQ(r.status, Status::kSolved);
   check("dprm_star_se2", r, kDprmSe2Input, kDprmSe2Solution);
+}
+
+TEST(GoldenMaster, RRTConnectR3World) {
+  const PlanResult r = rrt_r3_world();
+  ASSERT_EQ(r.status, Status::kSolved);
+  check("rrt_connect_r3_world", r, kRrtR3WorldInput, kRrtR3WorldSolution);
 }
