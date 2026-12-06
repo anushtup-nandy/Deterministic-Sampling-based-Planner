@@ -9,6 +9,7 @@
 #include <detplan/se2_space.hpp>
 #include <detplan/shortcut.hpp>
 #include <detplan/trace.hpp>
+#include <detplan/trajectory.hpp>
 #include <detplan/version.hpp>
 #include <detplan/world.hpp>
 
@@ -140,4 +141,12 @@ NB_MODULE(detplan, m) {
           nb::arg("f"))
       .def("entries", &CallTrace::entries);
   m.def("first_divergence", &first_divergence, nb::arg("a"), nb::arg("b"));
+
+  nb::class_<Trajectory>(m, "Trajectory")
+      .def(nb::init<std::vector<State>, std::vector<double>, std::vector<double>>(),
+           nb::arg("path"), nb::arg("max_velocity"), nb::arg("max_acceleration"))
+      .def("duration", &Trajectory::duration)
+      .def("waypoint_times", &Trajectory::waypoint_times)
+      .def("position", &Trajectory::position, nb::arg("t"))
+      .def("velocity", &Trajectory::velocity, nb::arg("t"));
 }

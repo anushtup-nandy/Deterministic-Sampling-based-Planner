@@ -75,6 +75,22 @@ def check_trace(space: dp.RealVectorSpace, params: dp.PlannerParams) -> None:
     assert sys.getrefcount(a) == refs
 
 
+def check_trajectory(path: list[dp.State]) -> None:
+    """Timing a path starts and ends on it and stops at every waypoint."""
+    traj = dp.Trajectory(path, [1.0, 1.0], [1.0, 1.0])
+    times = traj.waypoint_times()
+    assert len(times) == len(path) and times[0] == 0.0 and times[-1] == traj.duration()
+    assert traj.position(0.0).values == path[0].values
+    assert traj.position(traj.duration()).values == path[-1].values
+    assert all(traj.velocity(t).values == [0.0, 0.0] for t in times)
+    try:
+        dp.Trajectory(path, [1.0], [1.0])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mismatched limits must raise ValueError")
+
+
 def main() -> None:
     space = dp.RealVectorSpace(dp.Bounds([0.0, 0.0], [10.0, 10.0]))
     params = dp.PlannerParams()
@@ -96,6 +112,7 @@ def main() -> None:
     assert all(motion(a, b) for a, b in zip(sc.path, sc.path[1:]))
     check_world()
     check_trace(space, params)
+    check_trajectory(sc.path)
     print(f"detplan {dp.__version__}: Python digests match C++ golden master "
           f"(path={len(r1.path)} wp, cost={r1.cost:.4f})")
 
