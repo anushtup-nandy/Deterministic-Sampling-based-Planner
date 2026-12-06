@@ -174,6 +174,9 @@ digest from the wheel on every OS.
 
 Status 2026-12-06: steps 1–4 are done on `feat/usefulness` (local; pushed once finished).
 [`plans/2026-12-06-usefulness.md`](plans/2026-12-06-usefulness.md) lists what was cut and why.
+Also done: timing (`Trajectory`), an arm GIF, and car-like robots (`ReedsSheppSpace`);
+see [`plans/2026-12-06-adoption-gaps.md`](plans/2026-12-06-adoption-gaps.md). A ROS 2 /
+MoveIt plugin is still not built.
 
 1. **Done:** README cross-platform table. v0.2.0 is not tagged yet.
 2. **Done:** `World` (sets `env_hash` itself) and `shortcut()`. Batched validity dropped:

@@ -61,22 +61,22 @@ class Trajectory {
 ```
 Per segment with `Δ = q_b − q_a`: `ṡ_max = min_i v_i/|Δ_i|`, `s̈_max = min_i a_i/|Δ_i|` over `Δ_i ≠ 0`. Triangle if `ṡ_max² ≥ s̈_max` (`t_acc = √(1/s̈_max)`, `T = 2 t_acc`), else trapezoid (`t_acc = ṡ_max/s̈_max`, `T = 1/ṡ_max + ṡ_max/s̈_max`). Segment lookup: `std::upper_bound` on `waypoint_times`.
 
-- [ ] Tests: `Trajectory.TriangleProfile` (0→1, v=a=1: T=2, x(1)=0.5, v(1)=1); `Trajectory.TrapezoidProfile` (0→4, v=a=1: T=5); `Trajectory.SlowestJointSetsPace` (Δ=(1,4), v=(1,1): both joints finish together, T matches the 0→4 case); `Trajectory.LimitsRespected` (random 7-D path, 1 kHz samples: |v_i| ≤ v_max_i(1+1e-12), finite-difference |a_i| ≤ a_max_i·1.01); `Trajectory.StaysOnSegments` (every sample lies on its segment: residual ≤ 1e-12); `Trajectory.RestAtWaypoints` (velocity 0 at every waypoint time; position equals the waypoint); `Trajectory.DuplicateWaypointZeroDuration` and `Trajectory.StillJoint` (Review Focus 1–2); `Trajectory.RejectsBadInput` (empty path, dim mismatch, v or a ≤ 0, non-finite).
-- [ ] Implement, verify (release + san + format + tidy), thermocode, commit `feat: rest-to-rest Trajectory`.
+- [x] Tests: `Trajectory.TriangleProfile` (0→1, v=a=1: T=2, x(1)=0.5, v(1)=1); `Trajectory.TrapezoidProfile` (0→4, v=a=1: T=5); `Trajectory.SlowestJointSetsPace` (Δ=(1,4), v=(1,1): both joints finish together, T matches the 0→4 case); `Trajectory.LimitsRespected` (random 7-D path, 1 kHz samples: |v_i| ≤ v_max_i(1+1e-12), finite-difference |a_i| ≤ a_max_i·1.01); `Trajectory.StaysOnSegments` (every sample lies on its segment: residual ≤ 1e-12); `Trajectory.RestAtWaypoints` (velocity 0 at every waypoint time; position equals the waypoint); `Trajectory.DuplicateWaypointZeroDuration` and `Trajectory.StillJoint` (Review Focus 1–2); `Trajectory.RejectsBadInput` (empty path, dim mismatch, v or a ≤ 0, non-finite).
+- [x] Implement, verify (release + san + format + tidy), thermocode, commit `feat: rest-to-rest Trajectory`.
 
 ### Task 2: `Trajectory` in Python + timing guide
 
 **Files:** `bindings/python_bindings.cpp`, `bindings/test_bindings.py`, create `docs/guide/trajectory.md`, `mkdocs.yml`.
 
-- [ ] Bind `Trajectory`; test: golden RRT path after `shortcut` → `Trajectory` with v = a = 1 → `position(0)`/`position(duration)` equal the endpoints, `velocity` 0 at waypoint times. Commit `feat(py): bind Trajectory`.
-- [ ] Guide page: why rest-to-rest (stays on the validated path), C++ and Python usage, and TOPP-RA/ruckig for non-stop motion with the "re-check the smoothed path" caveat. Snippets executed. `mkdocs build --strict`. Commit `docs: waypoints-to-trajectory guide`.
+- [x] Bind `Trajectory`; test: golden RRT path after `shortcut` → `Trajectory` with v = a = 1 → `position(0)`/`position(duration)` equal the endpoints, `velocity` 0 at waypoint times. Commit `feat(py): bind Trajectory`.
+- [x] Guide page: why rest-to-rest (stays on the validated path), C++ and Python usage, and TOPP-RA/ruckig for non-stop motion with the "re-check the smoothed path" caveat. Snippets executed. `mkdocs build --strict`. Commit `docs: waypoints-to-trajectory guide`.
 
 ### Task 3: Arm GIF (gap 3)
 
 **Files:** `examples/plan_arm_mujoco.py`, create `docs/assets/arm_mujoco.gif`, `README.md`.
 
-- [ ] The example times the shortcut path with `Trajectory` (v = 1.5 rad/s, a = 3 rad/s² per joint) and prints the duration. `python examples/plan_arm_mujoco.py out.gif` renders it with `mujoco.Renderer` + Pillow at 25 fps (visual-only floor, a fixed camera); with no argument nothing is rendered, so CI stays headless.
-- [ ] Render the GIF (≤ 3 MB), embed it in the README. Commit `docs(examples): render the arm plan to a GIF`.
+- [x] The example times the shortcut path with `Trajectory` (v = 1.5 rad/s, a = 3 rad/s² per joint) and prints the duration. `python examples/plan_arm_mujoco.py out.gif` renders it with `mujoco.Renderer` + Pillow at 25 fps (visual-only floor, a fixed camera); with no argument nothing is rendered, so CI stays headless.
+- [x] Render the GIF (≤ 3 MB), embed it in the README. Commit `docs(examples): render the arm plan to a GIF`.
 
 ### Task 4: World checks curved motions
 
@@ -93,7 +93,7 @@ bool is_motion_valid(const StateSpace& space, const State& a, const State& b) co
 PlanResult shortcut(const PlanResult& result, const StateSpace& space, const World& world,
                     const PlannerParams& params);
 ```
-- [ ] Tests: `World.CurvedMotionUsesChords` (a stub space returning 2 chords with a bent interpolate detects a box the straight segment misses); `World.ShortcutOverloadMatches` (equals `shortcut(…, motion lambda, …)` on the golden scene). All golden digests unchanged. Commit `feat: World checks curved motions`.
+- [x] Tests: `World.CurvedMotionUsesChords` (a stub space returning 2 chords with a bent interpolate detects a box the straight segment misses); `World.ShortcutOverloadMatches` (equals `shortcut(…, motion lambda, …)` on the golden scene). All golden digests unchanged. Commit `feat: World checks curved motions`.
 
 ### Task 5: `ReedsSheppSpace` (gap 5)
 
@@ -112,29 +112,40 @@ class ReedsSheppSpace : public StateSpace {
   ReedsSheppSpace(Bounds bounds, double turning_radius, double chord_tolerance = 1e-3);
 };
 ```
-- [ ] Tests: `ReedsShepp.EndpointsExact` (interpolate at 0 and 1 hits a and b within 1e-9 on 2000 random pairs); `ReedsShepp.Symmetric` (Review Focus 3); `ReedsShepp.LowerBounds` (≥ Euclidean, ≥ r·|wrapped Δθ|); `ReedsShepp.KnownValues` (straight ahead d → d, straight back d → d, quarter turn → r·π/2); `ReedsShepp.HeadingWrap` (Review Focus 4); `ReedsShepp.ThinWallOnArc` (Review Focus 5, via `World::is_motion_valid(space, …)`); `ReedsShepp.RejectsBadInput` (r ≤ 0, tolerance ≤ 0 or ≥ r, bad bounds). Commit `feat: Reeds-Shepp state space`.
+- [x] Tests: `ReedsShepp.EndpointsExact` (interpolate at 0 and 1 hits a and b within 1e-9 on 2000 random pairs); `ReedsShepp.Symmetric` (Review Focus 3); `ReedsShepp.LowerBounds` (≥ Euclidean, ≥ r·|wrapped Δθ|); `ReedsShepp.KnownValues` (straight ahead d → d, straight back d → d, quarter turn → r·π/2); `ReedsShepp.HeadingWrap` (Review Focus 4); `ReedsShepp.ThinWallOnArc` (Review Focus 5, via `World::is_motion_valid(space, …)`); `ReedsShepp.RejectsBadInput` (r ≤ 0, tolerance ≤ 0 or ≥ r, bad bounds). Commit `feat: Reeds-Shepp state space`.
 
 ### Task 6: Cross-validate against OMPL
 
 **Files:** `tests/test_ompl_differential.cpp`.
 
-- [ ] `ReedsSheppParity.DistanceMatchesOmpl`: 10 000 random pairs, r ∈ {0.5, 1, 2}: `|ours − OMPL| ≤ 1e-9·max(1, OMPL)`. Commit `test: Reeds-Shepp parity with OMPL`.
+- [x] `ReedsSheppParity.DistanceMatchesOmpl`: 10 000 random pairs, r ∈ {0.5, 1, 2}: `|ours − OMPL| ≤ 1e-9·max(1, OMPL)`. Commit `test: Reeds-Shepp parity with OMPL`.
 
 ### Task 7: Golden car scene + Python
 
 **Files:** `tests/test_golden_master.cpp`, `bindings/python_bindings.cpp`, `bindings/test_bindings.py`.
 
-- [ ] `GoldenMaster.RRTConnectReedsShepp`: RS (r = 1) in a 10×10 World with two boxes, RRT-Connect, fixed seed; digests from `GOLDEN_DUMP`. Commit `test: golden digest for a Reeds-Shepp scene`.
-- [ ] Bind `ReedsSheppSpace` and the World `shortcut` overload; Python reproduces the new golden digests. Commit `feat(py): bind ReedsSheppSpace`.
+- [x] `GoldenMaster.RRTConnectReedsShepp`: RS (r = 1) in a 10×10 World with two boxes, RRT-Connect, fixed seed; digests from `GOLDEN_DUMP`. Commit `test: golden digest for a Reeds-Shepp scene`.
+- [x] Bind `ReedsSheppSpace` and the World `shortcut` overload; Python reproduces the new golden digests. Commit `feat(py): bind ReedsSheppSpace`.
 
 ### Task 8: Car example (gaps 3 + 5)
 
 **Files:** create `examples/plan_car.py`, create `docs/assets/car_parking.png`, `.github/workflows/ci.yml`, `README.md`.
 
-- [ ] Parallel-parking scene: real obstacles drawn, planning against obstacles inflated by the car's circumscribed radius (point-robot World). RRT-Connect + World `shortcut`; asserts solved, deterministic, the path reverses at least once. `python examples/plan_car.py out.png` draws car outlines along the path. CI runs it without output. Commit `docs(examples): Reeds-Shepp parking`.
+- [x] Parallel-parking scene: real obstacles drawn, planning against obstacles inflated by the car's circumscribed radius (point-robot World). RRT-Connect + World `shortcut`; asserts solved, deterministic, the path reverses at least once. `python examples/plan_car.py out.png` draws car outlines along the path. CI runs it without output. Commit `docs(examples): Reeds-Shepp parking`.
 
 ### Task 9: Docs
 
 **Files:** `CHANGELOG.md`, `docs/reference/api.md`, create `docs/guide/car.md`, `mkdocs.yml`.
 
-- [ ] CHANGELOG + API reference (`Trajectory`, `motion_chords`, World overloads, `ReedsSheppSpace`, D-PRM\* caveat). Car guide. Snippets executed, `mkdocs build --strict`. Commits: `docs: changelog for timing and car-like robots`, `docs: car-like robots guide and API`.
+- [x] CHANGELOG + API reference (`Trajectory`, `motion_chords`, World overloads, `ReedsSheppSpace`, D-PRM\* caveat). Car guide. Snippets executed, `mkdocs build --strict`. Commits: `docs: changelog for timing and car-like robots`, `docs: car-like robots guide and API`.
+
+---
+
+## Status (2026-12-07): done, with these deviations
+
+- **`motion_polyline`, not `motion_chords`.** Uniform chords through `interpolate(a, b, k/n)` can cut across a cusp, missing its tip by up to half a chord. The space now returns the polyline's vertices itself, with every cusp and segment join as a vertex (`ReedsShepp.PolylineHugsPath`).
+- **RRT-Connect did change.** Its connect phase re-queried the nearest node every step, which loops forever when the nearest-neighbour metric is only a heuristic for `space.distance` (Reeds-Shepp). It now steps from the node it just added; all existing golden digests are unchanged.
+- **Shared angle wrap.** `wrap_angle` moved to `src/spaces/angle.hpp` (it would have been the third copy).
+- **OMPL parity covers distance only.** Different Reeds-Shepp paths often tie for shortest, and OMPL (built with FMA) can round to the other one, so midpoints are not comparable. All 18 words occur in the 30 000 test pairs.
+- **Car footprint.** The parking example covers the car with three discs checked through callbacks: inflating by the circumscribed radius left the parked car 1.4 m from the kerb.
+- **Open risk.** T2 for the Reeds-Shepp golden scene (`atan2`, `asin`, `acos`, frequent ties) is unverified until the cross-toolchain CI job runs.
