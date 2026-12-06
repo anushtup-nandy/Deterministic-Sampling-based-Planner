@@ -15,8 +15,9 @@ namespace detplan {
 // coordinates; extra coordinates (e.g. SE(2) theta) are ignored, and a State
 // with fewer than `dim` coordinates is invalid.
 //
-// Motion checks are exact against the straight segment between the placed
-// points, which is how every bundled StateSpace interpolates position.
+// is_motion_valid(a, b) is exact against the straight segment between the
+// placed points. is_motion_valid(space, a, b) checks each straight piece of
+// a -> space.motion_polyline(a, b) -> b, which is a -> b for straight-line spaces.
 //
 // Bad construction input throws std::invalid_argument.
 class World {
@@ -29,6 +30,7 @@ class World {
   std::size_t dim() const;
   bool        is_valid(const State& s) const;
   bool        is_motion_valid(const State& a, const State& b) const;
+  bool is_motion_valid(const StateSpace& space, const State& a, const State& b) const;
 
   // FNV-1a over dim and every obstacle (kind + exact IEEE-754 bits) in
   // insertion order. Part of the digest contract: a layout change is a major bump.
@@ -52,5 +54,9 @@ class World {
 // Plans against `world`: params.env_hash is replaced by world.hash().
 PlanResult solve(Planner& planner, const State& start, const State& goal,
                  const StateSpace& space, const World& world, PlannerParams params);
+
+// shortcut() checking motions with world.is_motion_valid(space, a, b).
+PlanResult shortcut(const PlanResult& result, const StateSpace& space, const World& world,
+                    const PlannerParams& params);
 
 }  // namespace detplan

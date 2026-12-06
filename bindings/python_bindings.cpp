@@ -91,7 +91,10 @@ NB_MODULE(detplan, m) {
       .def("add_sphere", &World::add_sphere, nb::arg("center"), nb::arg("radius"))
       .def("dim", &World::dim)
       .def("is_valid", &World::is_valid, nb::arg("s"))
-      .def("is_motion_valid", &World::is_motion_valid, nb::arg("a"), nb::arg("b"))
+      .def("is_motion_valid",
+           nb::overload_cast<const State&, const State&>(&World::is_motion_valid,
+                                                         nb::const_),
+           nb::arg("a"), nb::arg("b"))
       .def("hash", &World::hash);
 
   const auto bind_planner = [&m](auto tag, const char* name) {
@@ -119,8 +122,11 @@ NB_MODULE(detplan, m) {
   bind_planner(RRTConnect{}, "RRTConnect");
   bind_planner(DPRMStar{}, "DPRMStar");
 
-  m.def("shortcut", &shortcut, nb::arg("result"), nb::arg("space"),
-        nb::arg("is_motion_valid"), nb::arg("params"));
+  m.def("shortcut",
+        nb::overload_cast<const PlanResult&, const StateSpace&, const MotionValidityFn&,
+                          const PlannerParams&>(&shortcut),
+        nb::arg("result"), nb::arg("space"), nb::arg("is_motion_valid"),
+        nb::arg("params"));
 
   nb::class_<TraceEntry>(m, "TraceEntry")
       .def_ro("input", &TraceEntry::input)

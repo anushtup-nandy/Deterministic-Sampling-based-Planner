@@ -1,5 +1,6 @@
 #include <detplan/real_vector_space.hpp>
 #include <detplan/rrt_connect.hpp>
+#include <detplan/shortcut.hpp>
 #include <detplan/world.hpp>
 
 #include <stdexcept>
@@ -31,6 +32,17 @@ PlanResult solve_3d(const World& w, PlannerParams params) {
   RRTConnect      planner;
   return solve(planner, s({1.0, 1.0, 1.0}), s({9.0, 1.0, 1.0}), space, w, params);
 }
+
+// Moves along a tent: a -> midpoint lifted 4 in y -> b.
+class TentSpace : public RealVectorSpace {
+ public:
+  using RealVectorSpace::RealVectorSpace;
+  std::vector<State> motion_polyline(const State& a, const State& b) const override {
+    State peak = interpolate(a, b, 0.5);
+    peak[1] += 4.0;
+    return {peak};
+  }
+};
 
 }  // namespace
 
@@ -133,4 +145,38 @@ TEST(World, StartInObstacleIsInvalid) {
   const PlanResult r = solve(planner, s({5.0, 5.0}), s({9.0, 9.0}), space, w, {});
   EXPECT_EQ(r.status, Status::kInvalid);
   EXPECT_NE(r.input_digest, 0U);
+}
+
+TEST(World, CurvedMotionUsesPolyline) {
+  const World           w = box_world();
+  const TentSpace       tent(Bounds{{0.0, 0.0}, {10.0, 10.0}});
+  const RealVectorSpace line(Bounds{{0.0, 0.0}, {10.0, 10.0}});
+  const State           a = s({1.0, 1.0});
+  const State           b = s({9.0, 1.0});
+
+  EXPECT_TRUE(w.is_motion_valid(a, b));  // the straight segment passes under the box
+  EXPECT_FALSE(w.is_motion_valid(tent, a, b));  // the tent peaks at (5, 5), inside it
+  EXPECT_TRUE(w.is_motion_valid(line, a, b));
+  EXPECT_FALSE(w.is_motion_valid(line, a, s({9.0, 9.0})));
+}
+
+TEST(World, ShortcutOverloadMatches) {
+  const World           w = box_world();
+  const RealVectorSpace space(Bounds{{0.0, 0.0}, {10.0, 10.0}});
+  PlannerParams         params;
+  params.seed = 42;
+  RRTConnect       planner;
+  const PlanResult r = solve(planner, s({1.0, 1.0}), s({9.0, 9.0}), space, w, params);
+  ASSERT_EQ(r.status, Status::kSolved);
+
+  const PlanResult via_world = shortcut(r, space, w, params);
+  const PlanResult via_fn    = shortcut(
+      r, space, [&w](const State& x, const State& y) { return w.is_motion_valid(x, y); },
+      params);
+  ASSERT_EQ(via_world.path.size(), via_fn.path.size());
+  for (std::size_t i = 0; i < via_fn.path.size(); ++i) {
+    EXPECT_EQ(via_world.path[i].values, via_fn.path[i].values);
+  }
+  EXPECT_EQ(via_world.solution_digest, via_fn.solution_digest);
+  EXPECT_EQ(via_world.stats.collision_checks, via_fn.stats.collision_checks);
 }

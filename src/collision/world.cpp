@@ -1,5 +1,7 @@
 #include <detplan/world.hpp>
 
+#include <detplan/shortcut.hpp>
+
 #include "../hash/digest.hpp"
 
 #include <algorithm>
@@ -103,6 +105,17 @@ bool World::is_motion_valid(const State& a, const State& b) const {
   return true;
 }
 
+bool World::is_motion_valid(const StateSpace& space, const State& a,
+                            const State& b) const {
+  const std::vector<State> mid  = space.motion_polyline(a, b);
+  const State*             prev = &a;
+  for (const State& p : mid) {
+    if (!is_motion_valid(*prev, p)) return false;
+    prev = &p;
+  }
+  return is_motion_valid(*prev, b);
+}
+
 std::uint64_t World::hash() const {
   return hash::fnv1a(identity_);
 }
@@ -112,7 +125,19 @@ PlanResult solve(Planner& planner, const State& start, const State& goal,
   params.env_hash = world.hash();
   return planner.solve(
       start, goal, space, [&world](const State& s) { return world.is_valid(s); },
-      [&world](const State& a, const State& b) { return world.is_motion_valid(a, b); },
+      [&world, &space](const State& a, const State& b) {
+        return world.is_motion_valid(space, a, b);
+      },
+      params);
+}
+
+PlanResult shortcut(const PlanResult& result, const StateSpace& space, const World& world,
+                    const PlannerParams& params) {
+  return shortcut(
+      result, space,
+      [&world, &space](const State& a, const State& b) {
+        return world.is_motion_valid(space, a, b);
+      },
       params);
 }
 
