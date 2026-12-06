@@ -17,6 +17,7 @@ add_library(detplan STATIC
     # Planners.
     planners/rrt_connect.cpp
     planners/dprm_star.cpp
+    planners/shortcut.cpp
 
     # Collision — native World (boxes + spheres).
     collision/world.cpp
