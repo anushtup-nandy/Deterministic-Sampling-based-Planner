@@ -3,6 +3,7 @@
 #include <detplan/dprm_star.hpp>
 #include <detplan/rrt_connect.hpp>
 #include <detplan/real_vector_space.hpp>
+#include <detplan/reeds_shepp_space.hpp>
 #include <detplan/se2_space.hpp>
 #include <detplan/world.hpp>
 
@@ -115,15 +116,35 @@ PlanResult rrt_r3_world() {
   return solve(planner, p3(1.0, 1.0, 1.0), p3(9.0, 1.0, 1.0), space, world, params);
 }
 
+// A car (turning radius 1) weaving between two walls.
+World slalom_world() {
+  World world(2);
+  world.add_box({3.0, 0.0}, {4.0, 6.0});
+  world.add_box({6.0, 4.0}, {7.0, 10.0});
+  return world;
+}
+
+PlanResult rrt_reeds_shepp(const ReedsSheppSpace& space, const World& world) {
+  PlannerParams params;
+  params.seed        = 3;
+  params.step_size   = 0.5;
+  params.max_samples = 5000;
+  RRTConnect planner;
+  return solve(planner, p3(1.0, 1.0, kPi / 2), p3(9.0, 9.0, -kPi / 2), space, world,
+               params);
+}
+
 // --- checked-in golden digests (placeholders; filled from GOLDEN_DUMP) ---
-constexpr std::uint64_t kRrtR2Input         = 0xed6219fe5277810e;
-constexpr std::uint64_t kRrtR2Solution      = 0x83378e206a7c81e2;
-constexpr std::uint64_t kDprmR2Input        = 0xbd8aed754e34620d;
-constexpr std::uint64_t kDprmR2Solution     = 0x9336014b20140b5b;
-constexpr std::uint64_t kDprmSe2Input       = 0xa85746e8d2e6358e;
-constexpr std::uint64_t kDprmSe2Solution    = 0x52894e9e4f3c4705;
-constexpr std::uint64_t kRrtR3WorldInput    = 0xb6b17702afa6c1f1;
-constexpr std::uint64_t kRrtR3WorldSolution = 0x140010faa54fd4cd;
+constexpr std::uint64_t kRrtR2Input            = 0xed6219fe5277810e;
+constexpr std::uint64_t kRrtR2Solution         = 0x83378e206a7c81e2;
+constexpr std::uint64_t kDprmR2Input           = 0xbd8aed754e34620d;
+constexpr std::uint64_t kDprmR2Solution        = 0x9336014b20140b5b;
+constexpr std::uint64_t kDprmSe2Input          = 0xa85746e8d2e6358e;
+constexpr std::uint64_t kDprmSe2Solution       = 0x52894e9e4f3c4705;
+constexpr std::uint64_t kRrtR3WorldInput       = 0xb6b17702afa6c1f1;
+constexpr std::uint64_t kRrtR3WorldSolution    = 0x140010faa54fd4cd;
+constexpr std::uint64_t kRrtReedsSheppInput    = 0x3f2c05bae53509b3;
+constexpr std::uint64_t kRrtReedsSheppSolution = 0x9e5c250d0c8db12f;
 
 }  // namespace
 
@@ -149,4 +170,16 @@ TEST(GoldenMaster, RRTConnectR3World) {
   const PlanResult r = rrt_r3_world();
   ASSERT_EQ(r.status, Status::kSolved);
   check("rrt_connect_r3_world", r, kRrtR3WorldInput, kRrtR3WorldSolution);
+}
+
+TEST(GoldenMaster, RRTConnectReedsShepp) {
+  const ReedsSheppSpace space(Bounds{{0.0, 0.0, -kPi}, {10.0, 10.0, kPi}}, 1.0);
+  const World           world = slalom_world();
+  const PlanResult      r     = rrt_reeds_shepp(space, world);
+  ASSERT_EQ(r.status, Status::kSolved);
+  for (std::size_t i = 1; i < r.path.size(); ++i) {
+    EXPECT_TRUE(world.is_motion_valid(space, r.path[i - 1], r.path[i]))
+        << "segment " << i;
+  }
+  check("rrt_connect_reeds_shepp", r, kRrtReedsSheppInput, kRrtReedsSheppSolution);
 }
