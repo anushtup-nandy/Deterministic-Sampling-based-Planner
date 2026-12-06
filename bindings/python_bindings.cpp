@@ -5,6 +5,7 @@
 
 #include <detplan/dprm_star.hpp>
 #include <detplan/real_vector_space.hpp>
+#include <detplan/reeds_shepp_space.hpp>
 #include <detplan/rrt_connect.hpp>
 #include <detplan/se2_space.hpp>
 #include <detplan/shortcut.hpp>
@@ -79,11 +80,18 @@ NB_MODULE(detplan, m) {
       .def_ro("solution_digest", &PlanResult::solution_digest)
       .def_ro("stats", &PlanResult::stats);
 
-  nb::class_<StateSpace>(m, "StateSpace");
+  nb::class_<StateSpace>(m, "StateSpace")
+      .def("distance", &StateSpace::distance, nb::arg("a"), nb::arg("b"))
+      .def("interpolate", &StateSpace::interpolate, nb::arg("a"), nb::arg("b"),
+           nb::arg("t"))
+      .def("motion_polyline", &StateSpace::motion_polyline, nb::arg("a"), nb::arg("b"));
   nb::class_<RealVectorSpace, StateSpace>(m, "RealVectorSpace").def(nb::init<Bounds>());
   nb::class_<SE2Space, StateSpace>(m, "SE2Space")
       .def(nb::init<Bounds, double>(), nb::arg("bounds"),
            nb::arg("angular_weight") = 1.0);
+  nb::class_<ReedsSheppSpace, StateSpace>(m, "ReedsSheppSpace")
+      .def(nb::init<Bounds, double, double>(), nb::arg("bounds"),
+           nb::arg("turning_radius"), nb::arg("chord_tolerance") = 1e-3);
 
   nb::class_<World>(m, "World")
       .def(nb::init<std::size_t>(), nb::arg("dim"))
@@ -95,6 +103,10 @@ NB_MODULE(detplan, m) {
            nb::overload_cast<const State&, const State&>(&World::is_motion_valid,
                                                          nb::const_),
            nb::arg("a"), nb::arg("b"))
+      .def("is_motion_valid",
+           nb::overload_cast<const StateSpace&, const State&, const State&>(
+               &World::is_motion_valid, nb::const_),
+           nb::arg("space"), nb::arg("a"), nb::arg("b"))
       .def("hash", &World::hash);
 
   const auto bind_planner = [&m](auto tag, const char* name) {
@@ -127,6 +139,10 @@ NB_MODULE(detplan, m) {
                           const PlannerParams&>(&shortcut),
         nb::arg("result"), nb::arg("space"), nb::arg("is_motion_valid"),
         nb::arg("params"));
+  m.def("shortcut",
+        nb::overload_cast<const PlanResult&, const StateSpace&, const World&,
+                          const PlannerParams&>(&shortcut),
+        nb::arg("result"), nb::arg("space"), nb::arg("world"), nb::arg("params"));
 
   nb::class_<TraceEntry>(m, "TraceEntry")
       .def_ro("input", &TraceEntry::input)

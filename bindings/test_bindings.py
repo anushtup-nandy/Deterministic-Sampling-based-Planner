@@ -7,6 +7,8 @@ GOLDEN_INPUT = 0xED6219FE5277810E
 GOLDEN_SOLUTION = 0x83378E206A7C81E2
 WORLD_GOLDEN_INPUT = 0xB6B17702AFA6C1F1
 WORLD_GOLDEN_SOLUTION = 0x140010FAA54FD4CD
+RS_GOLDEN_INPUT = 0x3F2C05BAE53509B3
+RS_GOLDEN_SOLUTION = 0x9E5C250D0C8DB12F
 
 
 def free(s: dp.State) -> bool:
@@ -75,6 +77,36 @@ def check_trace(space: dp.RealVectorSpace, params: dp.PlannerParams) -> None:
     assert sys.getrefcount(a) == refs
 
 
+def check_reeds_shepp() -> None:
+    """The car scene reproduces the C++ golden digests; curved motions are checked."""
+    pi = 3.14159265358979323846
+    space = dp.ReedsSheppSpace(dp.Bounds([0.0, 0.0, -pi], [10.0, 10.0, pi]), 1.0)
+    world = dp.World(2)
+    world.add_box([3.0, 0.0], [4.0, 6.0])
+    world.add_box([6.0, 4.0], [7.0, 10.0])
+    params = dp.PlannerParams()
+    params.seed = 3
+    params.step_size = 0.5
+    params.max_samples = 5000
+
+    r = dp.RRTConnect().solve(dp.State([1.0, 1.0, pi / 2]), dp.State([9.0, 9.0, -pi / 2]),
+                              space, world, params)
+    assert r.status == dp.Status.SOLVED
+    assert r.input_digest == RS_GOLDEN_INPUT, hex(r.input_digest)
+    assert r.solution_digest == RS_GOLDEN_SOLUTION, hex(r.solution_digest)
+    short = dp.shortcut(r, space, world, params)
+    assert len(short.path) <= len(r.path)
+    assert all(world.is_motion_valid(space, a, b) for a, b in zip(short.path, short.path[1:]))
+
+    # A quarter turn whose arc crosses a thin wall that its straight chord misses.
+    wall = dp.World(2)
+    wall.add_box([0.7, 0.0], [0.701, 0.4])
+    a, b = dp.State([0.0, 0.0, 0.0]), dp.State([1.0, 1.0, pi / 2])
+    assert wall.is_motion_valid(a, b) and not wall.is_motion_valid(space, a, b)
+    assert abs(space.distance(a, b) - pi / 2) < 1e-12
+    assert len(space.motion_polyline(a, b)) > 10
+
+
 def check_trajectory(path: list[dp.State]) -> None:
     """Timing a path starts and ends on it and stops at every waypoint."""
     traj = dp.Trajectory(path, [1.0, 1.0], [1.0, 1.0])
@@ -113,6 +145,7 @@ def main() -> None:
     check_world()
     check_trace(space, params)
     check_trajectory(sc.path)
+    check_reeds_shepp()
     print(f"detplan {dp.__version__}: Python digests match C++ golden master "
           f"(path={len(r1.path)} wp, cost={r1.cost:.4f})")
 
