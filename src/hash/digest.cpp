@@ -1,6 +1,7 @@
 #include "digest.hpp"
 #include "quantise.hpp"
 #include <cstdint>
+#include <cstring>
 
 namespace detplan::hash {
 
@@ -22,6 +23,12 @@ void append_le64(std::vector<std::uint8_t>& buf, std::uint64_t val) {
 
 void append_le64(std::vector<std::uint8_t>& buf, std::int64_t val) {
   append_le64(buf, static_cast<std::uint64_t>(val));
+}
+
+void append_f64_bits(std::vector<std::uint8_t>& buf, double v) {
+  std::uint64_t bits = 0;
+  std::memcpy(&bits, &v, sizeof bits);
+  append_le64(buf, bits);
 }
 
 std::uint64_t compute_input_digest(std::uint64_t space_id, const State& start,

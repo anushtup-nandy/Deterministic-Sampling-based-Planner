@@ -3,7 +3,6 @@
 #include "../hash/digest.hpp"
 
 #include <algorithm>
-#include <cstring>
 #include <stdexcept>
 #include <utility>
 
@@ -12,12 +11,6 @@ namespace {
 
 constexpr std::uint64_t kBoxTag    = 1;
 constexpr std::uint64_t kSphereTag = 2;
-
-void append_bits(std::vector<std::uint8_t>& buf, double v) {
-  std::uint64_t bits = 0;
-  std::memcpy(&bits, &v, sizeof bits);
-  hash::append_le64(buf, bits);
-}
 
 // Closed segment a + t(b - a), t in [0, 1], against a closed box (slab test).
 bool segment_hits_box(const State& a, const State& b, const std::vector<double>& low,
@@ -74,8 +67,8 @@ void World::add_box(std::vector<double> low, std::vector<double> high) {
     if (!(low[i] <= high[i])) throw std::invalid_argument("World::add_box: low > high");
   }
   hash::append_le64(identity_, kBoxTag);
-  for (const double v : low) append_bits(identity_, v);
-  for (const double v : high) append_bits(identity_, v);
+  for (const double v : low) hash::append_f64_bits(identity_, v);
+  for (const double v : high) hash::append_f64_bits(identity_, v);
   boxes_.push_back({std::move(low), std::move(high)});
 }
 
@@ -85,8 +78,8 @@ void World::add_sphere(std::vector<double> center, double radius) {
   }
   if (!(radius >= 0.0)) throw std::invalid_argument("World::add_sphere: radius < 0");
   hash::append_le64(identity_, kSphereTag);
-  for (const double v : center) append_bits(identity_, v);
-  append_bits(identity_, radius);
+  for (const double v : center) hash::append_f64_bits(identity_, v);
+  hash::append_f64_bits(identity_, radius);
   spheres_.push_back({std::move(center), radius});
 }
 
