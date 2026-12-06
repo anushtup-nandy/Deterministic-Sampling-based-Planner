@@ -31,6 +31,7 @@ detplan_add_test(test_edge_cases)
 detplan_add_test(test_world)
 detplan_add_test(test_shortcut)
 detplan_add_test(test_call_trace)
+detplan_add_test(test_trajectory)
 
 # T1 across restarts: two fork-execs of the golden-master binary must agree.
 add_test(NAME test_cross_restart

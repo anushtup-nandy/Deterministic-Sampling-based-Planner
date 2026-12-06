@@ -25,6 +25,9 @@ add_library(detplan STATIC
     # Diagnostics — callback call traces.
     trace/call_trace.cpp
 
+    # Timing — rest-to-rest trajectories along a path.
+    trajectory/trajectory.cpp
+
     # Hashing — quantisation + digests.
     hash/quantise.cpp
     hash/digest.cpp
