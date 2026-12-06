@@ -263,6 +263,7 @@ jobs:
           ./build-extras/examples/example_02_dprm_se2
           ./build-extras/examples/example_03_digest_regression
           PYTHONPATH=build-extras/bindings python examples/plan_2d.py
+          PYTHONPATH=build-extras/bindings python examples/plan_car.py
           pip install mujoco
           PYTHONPATH=build-extras/bindings python examples/plan_arm_mujoco.py
 
