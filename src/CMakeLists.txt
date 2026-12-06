@@ -18,6 +18,9 @@ add_library(detplan STATIC
     planners/rrt_connect.cpp
     planners/dprm_star.cpp
 
+    # Collision — native World (boxes + spheres).
+    collision/world.cpp
+
     # Hashing — quantisation + digests.
     hash/quantise.cpp
     hash/digest.cpp

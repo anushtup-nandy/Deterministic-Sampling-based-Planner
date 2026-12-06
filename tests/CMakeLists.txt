@@ -28,6 +28,7 @@ detplan_add_test(test_prng_portability)
 detplan_add_test(test_halton_determinism)
 detplan_add_test(test_sobol_determinism)
 detplan_add_test(test_edge_cases)
+detplan_add_test(test_world)
 
 # T1 across restarts: two fork-execs of the golden-master binary must agree.
 add_test(NAME test_cross_restart
