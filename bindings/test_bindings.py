@@ -58,6 +58,10 @@ def main() -> None:
     assert r1.input_digest == GOLDEN_INPUT, hex(r1.input_digest)
     assert r1.solution_digest == GOLDEN_SOLUTION, hex(r1.solution_digest)
     assert len(r1.path) >= 2 and r1.cost > 0.0
+    sc = dp.shortcut(r1, space, motion, params)
+    assert sc.input_digest == r1.input_digest
+    assert len(sc.path) < len(r1.path) and sc.cost <= r1.cost + 1e-9
+    assert all(motion(a, b) for a, b in zip(sc.path, sc.path[1:]))
     check_world()
     print(f"detplan {dp.__version__}: Python digests match C++ golden master "
           f"(path={len(r1.path)} wp, cost={r1.cost:.4f})")

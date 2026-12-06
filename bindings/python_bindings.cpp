@@ -6,6 +6,7 @@
 #include <detplan/real_vector_space.hpp>
 #include <detplan/rrt_connect.hpp>
 #include <detplan/se2_space.hpp>
+#include <detplan/shortcut.hpp>
 #include <detplan/version.hpp>
 #include <detplan/world.hpp>
 
@@ -103,4 +104,7 @@ NB_MODULE(detplan, m) {
   };
   bind_planner(RRTConnect{}, "RRTConnect");
   bind_planner(DPRMStar{}, "DPRMStar");
+
+  m.def("shortcut", &shortcut, nb::arg("result"), nb::arg("space"),
+        nb::arg("is_motion_valid"), nb::arg("params"));
 }
