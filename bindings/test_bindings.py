@@ -3,6 +3,8 @@ import detplan as dp
 
 GOLDEN_INPUT = 0xED6219FE5277810E
 GOLDEN_SOLUTION = 0x83378E206A7C81E2
+WORLD_GOLDEN_INPUT = 0xB6B17702AFA6C1F1
+WORLD_GOLDEN_SOLUTION = 0x140010FAA54FD4CD
 
 
 def free(s: dp.State) -> bool:
@@ -16,6 +18,29 @@ def motion(a: dp.State, b: dp.State, steps: int = 32) -> bool:
                        a.values[1] + (b.values[1] - a.values[1]) * i / steps]))
         for i in range(steps + 1)
     )
+
+
+def check_world() -> None:
+    """The native World reproduces the C++ golden 3D scene; bad input raises ValueError."""
+    space = dp.RealVectorSpace(dp.Bounds([0.0] * 3, [10.0] * 3))
+    world = dp.World(3)
+    world.add_box([4.0, 0.0, 0.0], [6.0, 8.0, 10.0])
+    params = dp.PlannerParams()
+    params.seed = 7
+    params.max_samples = 5000
+
+    r = dp.RRTConnect().solve(dp.State([1.0, 1.0, 1.0]), dp.State([9.0, 1.0, 1.0]),
+                              space, world, params)
+    assert r.status == dp.Status.SOLVED
+    assert r.input_digest == WORLD_GOLDEN_INPUT, hex(r.input_digest)
+    assert r.solution_digest == WORLD_GOLDEN_SOLUTION, hex(r.solution_digest)
+    assert not world.is_valid(dp.State([5.0, 1.0, 1.0]))
+    try:
+        dp.World(0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("World(0) must raise ValueError")
 
 
 def main() -> None:
@@ -33,6 +58,7 @@ def main() -> None:
     assert r1.input_digest == GOLDEN_INPUT, hex(r1.input_digest)
     assert r1.solution_digest == GOLDEN_SOLUTION, hex(r1.solution_digest)
     assert len(r1.path) >= 2 and r1.cost > 0.0
+    check_world()
     print(f"detplan {dp.__version__}: Python digests match C++ golden master "
           f"(path={len(r1.path)} wp, cost={r1.cost:.4f})")
 

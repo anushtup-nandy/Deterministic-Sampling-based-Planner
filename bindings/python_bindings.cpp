@@ -7,6 +7,7 @@
 #include <detplan/rrt_connect.hpp>
 #include <detplan/se2_space.hpp>
 #include <detplan/version.hpp>
+#include <detplan/world.hpp>
 
 namespace nb = nanobind;
 using namespace detplan;
@@ -69,6 +70,15 @@ NB_MODULE(detplan, m) {
       .def(nb::init<Bounds, double>(), nb::arg("bounds"),
            nb::arg("angular_weight") = 1.0);
 
+  nb::class_<World>(m, "World")
+      .def(nb::init<std::size_t>(), nb::arg("dim"))
+      .def("add_box", &World::add_box, nb::arg("low"), nb::arg("high"))
+      .def("add_sphere", &World::add_sphere, nb::arg("center"), nb::arg("radius"))
+      .def("dim", &World::dim)
+      .def("is_valid", &World::is_valid, nb::arg("s"))
+      .def("is_motion_valid", &World::is_motion_valid, nb::arg("a"), nb::arg("b"))
+      .def("hash", &World::hash);
+
   const auto bind_planner = [&m](auto tag, const char* name) {
     using P = decltype(tag);
     nb::class_<P>(m, name)
@@ -81,7 +91,15 @@ NB_MODULE(detplan, m) {
               return self.solve(start, goal, space, is_valid, is_motion_valid, params);
             },
             nb::arg("start"), nb::arg("goal"), nb::arg("space"), nb::arg("is_valid"),
-            nb::arg("is_motion_valid"), nb::arg("params"));
+            nb::arg("is_motion_valid"), nb::arg("params"))
+        .def(
+            "solve",
+            [](P& self, const State& start, const State& goal, const StateSpace& space,
+               const World& world, const PlannerParams& params) {
+              return detplan::solve(self, start, goal, space, world, params);
+            },
+            nb::arg("start"), nb::arg("goal"), nb::arg("space"), nb::arg("world"),
+            nb::arg("params"));
   };
   bind_planner(RRTConnect{}, "RRTConnect");
   bind_planner(DPRMStar{}, "DPRMStar");
