@@ -47,8 +47,11 @@ That is 3 scenes, so it is evidence for T2, not a proof.
 
 - **`World`** — boxes and spheres in 2D/3D with exact segment collision checks (a wall thinner than the step size is never skipped). Sets `env_hash` from its contents.
 - **`shortcut()`** — deterministic path shortcutting, no seed.
+- **`Trajectory`** — times a path under per-joint velocity and acceleration limits. It stops at each waypoint, so the motion stays on the collision-checked segments.
 - **`CallTrace`** — records every collision-check call; `first_divergence()` finds the first call where two runs differ.
-- **Your own checker** — pass `is_valid` / `is_motion_valid` callbacks instead of a `World`. [`examples/plan_arm_mujoco.py`](examples/plan_arm_mujoco.py) plans a 7-joint arm with MuJoCo checking collisions.
+- **Your own checker** — pass `is_valid` / `is_motion_valid` callbacks instead of a `World`. [`examples/plan_arm_mujoco.py`](examples/plan_arm_mujoco.py) plans a 7-joint arm with MuJoCo checking collisions:
+
+![A 7-joint arm swings over a pillar: planned with MuJoCo as the collision checker, shortcut to 3 waypoints, timed with Trajectory](docs/assets/arm_mujoco.gif)
 
 ## Build
 
