@@ -43,6 +43,13 @@ That is 3 scenes, so it is evidence for T2, not a proof.
 - **Deterministic RRT-Connect** — bidirectional RRT with deterministic sampling, NN tie-breaking by node index, and fixed tree alternation.
 - **D-PRM\*** — Halton-sequence PRM\* with dispersion-scaled connection radius. Simultaneously deterministic and asymptotically optimal.
 
+## Tools
+
+- **`World`** — boxes and spheres in 2D/3D with exact segment collision checks (a wall thinner than the step size is never skipped). Sets `env_hash` from its contents.
+- **`shortcut()`** — deterministic path shortcutting, no seed.
+- **`CallTrace`** — records every collision-check call; `first_divergence()` finds the first call where two runs differ.
+- **Your own checker** — pass `is_valid` / `is_motion_valid` callbacks instead of a `World`. [`examples/plan_arm_mujoco.py`](examples/plan_arm_mujoco.py) plans a 7-joint arm with MuJoCo checking collisions.
+
 ## Build
 
 ```bash
@@ -68,31 +75,20 @@ Optional targets (all `OFF` by default):
 ```cpp
 #include <detplan/real_vector_space.hpp>
 #include <detplan/rrt_connect.hpp>
+#include <detplan/world.hpp>
 
 using namespace detplan;
 
 int main() {
   RealVectorSpace space(Bounds{{0.0, 0.0}, {10.0, 10.0}});
-
-  ValidityFn is_valid = [](const State& s) {
-    return !(s[0] >= 4.0 && s[0] <= 6.0 && s[1] >= 4.0 && s[1] <= 6.0);
-  };
-  MotionValidityFn motion_valid = [&](const State& a, const State& b) {
-    for (int i = 0; i <= 32; ++i) {
-      State m;
-      m.values = {a[0] + (b[0] - a[0]) * i / 32.0, a[1] + (b[1] - a[1]) * i / 32.0};
-      if (!is_valid(m)) return false;
-    }
-    return true;
-  };
+  World           world(2);  // exact collision checks; sets params.env_hash
+  world.add_box({4.0, 4.0}, {6.0, 6.0});
 
   PlannerParams params;
-  params.seed     = 42;
-  params.env_hash = 0x1234;  // your environment's identity, folded into input_digest
+  params.seed = 42;
 
   RRTConnect planner;
-  State      start{{1.0, 1.0}}, goal{{9.0, 9.0}};
-  auto r = planner.solve(start, goal, space, is_valid, motion_valid, params);
+  auto r = solve(planner, State{{1.0, 1.0}}, State{{9.0, 9.0}}, space, world, params);
   // r.solution_digest is identical across runs, restarts, and machines (T1)
 }
 ```
@@ -105,18 +101,14 @@ Build with `-DDETPLAN_BUILD_BINDINGS=ON`, then:
 import detplan as dp
 
 space = dp.RealVectorSpace(dp.Bounds([0.0, 0.0], [10.0, 10.0]))
+world = dp.World(2)
+world.add_box([4.0, 4.0], [6.0, 6.0])
 params = dp.PlannerParams()
 params.seed = 42
 
-free = lambda s: not (4.0 <= s.values[0] <= 6.0 and 4.0 <= s.values[1] <= 6.0)
-motion = lambda a, b: all(
-    free(dp.State([a.values[0] + (b.values[0] - a.values[0]) * i / 32,
-                   a.values[1] + (b.values[1] - a.values[1]) * i / 32]))
-    for i in range(33))
-
-r = dp.RRTConnect().solve(dp.State([1.0, 1.0]), dp.State([9.0, 9.0]),
-                          space, free, motion, params)
-# a Python callback produces the SAME digests as the C++ golden master
+r = dp.RRTConnect().solve(dp.State([1.0, 1.0]), dp.State([9.0, 9.0]), space, world, params)
+short = dp.shortcut(r, space, world.is_motion_valid, params)  # 136 waypoints -> 3
+# same digests as the C++ example
 ```
 
 ## Project Structure
@@ -125,7 +117,7 @@ r = dp.RRTConnect().solve(dp.State([1.0, 1.0]), dp.State([9.0, 9.0]),
 include/detplan/   Public headers (interfaces + POD structs)
 src/               Compiled core (PRNG, Halton/Sobol samplers, NN, planners, hashing)
 tests/             Determinism test suite (headline, golden master, metamorphic)
-examples/          Runnable examples (R2 RRT, SE(2) D-PRM*, CI digest pinning, Python)
+examples/          Runnable examples (R2 RRT, SE(2) D-PRM*, CI digest pinning, Python, MuJoCo arm)
 benchmarks/        Google Benchmark: RRT-Connect vs D-PRM*
 bindings/          Python bindings (nanobind)
 fuzz/              libFuzzer harness (never crashes, digests stable, paths valid)
