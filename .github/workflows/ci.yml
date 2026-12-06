@@ -232,8 +232,7 @@ jobs:
       - name: clang-tidy over src/
         run: |
           clang-tidy -p build-tidy --quiet --warnings-as-errors='*' \
-            src/planners/*.cpp src/nn/*.cpp src/spaces/*.cpp \
-            src/hash/*.cpp src/prng/*.cpp src/sampling/*.cpp
+            src/*/*.cpp
 
   # ------------------------------------------------------------------ extras
   # Bindings + benchmarks are built every run so they cannot bitrot; the
