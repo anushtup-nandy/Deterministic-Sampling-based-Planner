@@ -22,6 +22,9 @@ add_library(detplan STATIC
     # Collision — native World (boxes + spheres).
     collision/world.cpp
 
+    # Diagnostics — callback call traces.
+    trace/call_trace.cpp
+
     # Hashing — quantisation + digests.
     hash/quantise.cpp
     hash/digest.cpp
