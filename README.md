@@ -47,6 +47,10 @@ That is 3 scenes, so it is evidence for T2, not a proof.
 
 - **`World`** — boxes and spheres in 2D/3D with exact segment collision checks (a wall thinner than the step size is never skipped). Sets `env_hash` from its contents.
 - **`shortcut()`** — deterministic path shortcutting, no seed.
+- **`ReedsSheppSpace`** — car-like robots that drive forwards and backwards with a minimum turning radius. `World` checks the curved motions, reversals included. [`examples/plan_car.py`](examples/plan_car.py) parallel-parks a car:
+
+![A car parallel-parks: it drives past the gap, then reverses into it along an S-curve](docs/assets/car_parking.png)
+
 - **`Trajectory`** — times a path under per-joint velocity and acceleration limits. It stops at each waypoint, so the motion stays on the collision-checked segments.
 - **`CallTrace`** — records every collision-check call; `first_divergence()` finds the first call where two runs differ.
 - **Your own checker** — pass `is_valid` / `is_motion_valid` callbacks instead of a `World`. [`examples/plan_arm_mujoco.py`](examples/plan_arm_mujoco.py) plans a 7-joint arm with MuJoCo checking collisions:
@@ -120,7 +124,7 @@ short = dp.shortcut(r, space, world.is_motion_valid, params)  # 136 waypoints ->
 include/detplan/   Public headers (interfaces + POD structs)
 src/               Compiled core (PRNG, Halton/Sobol samplers, NN, planners, hashing)
 tests/             Determinism test suite (headline, golden master, metamorphic)
-examples/          Runnable examples (R2 RRT, SE(2) D-PRM*, CI digest pinning, Python, MuJoCo arm)
+examples/          Runnable examples (R2 RRT, SE(2) D-PRM*, CI digest pinning, Python, MuJoCo arm, car parking)
 benchmarks/        Google Benchmark: RRT-Connect vs D-PRM*
 bindings/          Python bindings (nanobind)
 fuzz/              libFuzzer harness (never crashes, digests stable, paths valid)
