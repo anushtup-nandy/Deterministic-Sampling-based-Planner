@@ -6,11 +6,15 @@
 //      median simplified cost on the same scene (and never below the
 //      straight-line lower bound).
 // Three fixed scenes, per the spec: no comparison framework.
+// Also checks ReedsSheppSpace's distance against OMPL's ReedsSheppStateSpace.
 #include <detplan/dprm_star.hpp>
 #include <detplan/real_vector_space.hpp>
+#include <detplan/reeds_shepp_space.hpp>
 #include <detplan/rrt_connect.hpp>
 
+#include <ompl/base/ScopedState.h>
 #include <ompl/base/spaces/RealVectorStateSpace.h>
+#include <ompl/base/spaces/ReedsSheppStateSpace.h>
 #include <ompl/geometric/SimpleSetup.h>
 #include <ompl/geometric/planners/rrt/RRTConnect.h>
 #include <ompl/util/Console.h>
@@ -18,7 +22,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <functional>
+#include <memory>
+#include <random>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -170,5 +177,34 @@ TEST_P(Differential, ValidityAndCostParity) {
 
 INSTANTIATE_TEST_SUITE_P(Scenes, Differential, ::testing::ValuesIn(kScenes),
                          [](const auto& info) { return info.param.name; });
+
+// Same shortest length as OMPL on random pose pairs. Only lengths are compared:
+// where two different paths tie for shortest, rounding may pick either one.
+TEST(ReedsSheppParity, DistanceMatchesOmpl) {
+  constexpr double kPi = 3.14159265358979323846;
+  std::mt19937_64  engine(11);
+  const auto       u = [&engine](double lo, double hi) {
+    return lo + (hi - lo) * static_cast<double>(engine() >> 11) * 0x1.0p-53;
+  };
+  for (const double r : {0.5, 1.0, 2.0}) {
+    const ReedsSheppSpace ours(Bounds{{-10.0, -10.0, -kPi}, {10.0, 10.0, kPi}}, r);
+    const auto            ompl = std::make_shared<ob::ReedsSheppStateSpace>(r);
+    ob::ScopedState<ob::SE2StateSpace> a(ompl);
+    ob::ScopedState<ob::SE2StateSpace> b(ompl);
+    for (int k = 0; k < 10000; ++k) {
+      const State  from{{u(-5.0, 5.0), u(-5.0, 5.0), u(-kPi, kPi)}};
+      const double reach = k % 4 == 0 ? 0.5 * r : 5.0;  // short hops: cusps are common
+      const State  to{
+          {from[0] + u(-reach, reach), from[1] + u(-reach, reach), u(-kPi, kPi)}};
+      a->setXY(from[0], from[1]);
+      a->setYaw(from[2]);
+      b->setXY(to[0], to[1]);
+      b->setYaw(to[2]);
+      const double expected = ompl->distance(a.get(), b.get());
+      ASSERT_NEAR(ours.distance(from, to), expected, 1e-9 * std::max(1.0, expected))
+          << "r=" << r << " pair " << k;
+    }
+  }
+}
 
 }  // namespace
