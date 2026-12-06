@@ -172,11 +172,14 @@ digest from the wheel on every OS.
 
 ## Order of work
 
-1. Release v0.2.0 and open the README with the cross-platform table. About an afternoon.
-2. The 3D `World` that sets `env_hash` itself, path shortcutting, and batched validity
-   checks. Three PRs under the 5-files-per-phase rule.
-3. Arm support (wrap mask) and the MuJoCo Panda demo.
-4. Divergence report and dataset API.
-5. PyPI wheels, once the Python API from steps 2–4 has settled.
+Status 2026-12-06: steps 1–4 are done on `feat/usefulness` (local; pushed once finished).
+[`plans/2026-12-06-usefulness.md`](plans/2026-12-06-usefulness.md) lists what was cut and why.
+
+1. **Done:** README cross-platform table. v0.2.0 is not tagged yet.
+2. **Done:** `World` (sets `env_hash` itself) and `shortcut()`. Batched validity dropped:
+   `World` already runs its checks in C++.
+3. **Done:** MuJoCo 7-joint arm example. Wrap mask dropped: the arm's joints all have limits.
+4. **Done:** divergence report (`CallTrace`). Dataset API dropped: a Python loop covers it.
+5. PyPI wheels: the owner packages `pip install detplan` after the push.
 6. Launch: cross-platform visual, browser demo, State Space post.
 7. SE(3).
