@@ -1,4 +1,6 @@
 """Binding smoke test: a Python validity callback must reproduce the C++ golden digests."""
+import sys
+
 import detplan as dp
 
 GOLDEN_INPUT = 0xED6219FE5277810E
@@ -43,6 +45,36 @@ def check_world() -> None:
         raise AssertionError("World(0) must raise ValueError")
 
 
+def check_trace(space: dp.RealVectorSpace, params: dp.PlannerParams) -> None:
+    """Tracing keeps the golden digests and pinpoints a checker that flips one answer."""
+    start, goal = dp.State([1.0, 1.0]), dp.State([9.0, 9.0])
+    a = dp.CallTrace()
+    r = dp.RRTConnect().solve(start, goal, space, a.wrap_valid(free), a.wrap_motion(motion),
+                              params)
+    assert (r.input_digest, r.solution_digest) == (GOLDEN_INPUT, GOLDEN_SOLUTION)
+
+    calls = 0
+
+    def flaky(x: dp.State, y: dp.State) -> bool:
+        nonlocal calls
+        calls += 1
+        return motion(x, y) != (calls == 50)
+
+    b = dp.CallTrace()
+    dp.RRTConnect().solve(start, goal, space, b.wrap_valid(free), b.wrap_motion(flaky), params)
+    assert dp.first_divergence(a.entries(), a.entries()) is None
+    k = dp.first_divergence(a.entries(), b.entries())
+    assert k is not None
+    ea, eb = a.entries()[k], b.entries()[k]
+    assert ea.input == eb.input and ea.result != eb.result
+
+    refs = sys.getrefcount(a)
+    held = a.wrap_valid(free)
+    assert sys.getrefcount(a) == refs + 1, "a wrapped callable must keep its trace alive"
+    del held
+    assert sys.getrefcount(a) == refs
+
+
 def main() -> None:
     space = dp.RealVectorSpace(dp.Bounds([0.0, 0.0], [10.0, 10.0]))
     params = dp.PlannerParams()
@@ -63,6 +95,7 @@ def main() -> None:
     assert len(sc.path) < len(r1.path) and sc.cost <= r1.cost + 1e-9
     assert all(motion(a, b) for a, b in zip(sc.path, sc.path[1:]))
     check_world()
+    check_trace(space, params)
     print(f"detplan {dp.__version__}: Python digests match C++ golden master "
           f"(path={len(r1.path)} wp, cost={r1.cost:.4f})")
 

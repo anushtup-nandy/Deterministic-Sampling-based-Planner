@@ -1,5 +1,6 @@
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/function.h>
+#include <nanobind/stl/optional.h>
 #include <nanobind/stl/vector.h>
 
 #include <detplan/dprm_star.hpp>
@@ -7,11 +8,23 @@
 #include <detplan/rrt_connect.hpp>
 #include <detplan/se2_space.hpp>
 #include <detplan/shortcut.hpp>
+#include <detplan/trace.hpp>
 #include <detplan/version.hpp>
 #include <detplan/world.hpp>
 
 namespace nb = nanobind;
 using namespace detplan;
+
+namespace {
+// A callable from CallTrace::wrap_* records into the trace, so it must keep the
+// trace's Python object alive. nb::keep_alive can't: functions aren't weak-referenceable.
+template <typename Fn>
+Fn holding_trace(CallTrace& trace, Fn fn) {
+  return [keep = nb::find(&trace), fn = std::move(fn)](const auto&... args) {
+    return fn(args...);
+  };
+}
+}  // namespace
 
 NB_MODULE(detplan, m) {
   m.doc()               = "Deterministic sampling-based motion planning";
@@ -107,4 +120,24 @@ NB_MODULE(detplan, m) {
 
   m.def("shortcut", &shortcut, nb::arg("result"), nb::arg("space"),
         nb::arg("is_motion_valid"), nb::arg("params"));
+
+  nb::class_<TraceEntry>(m, "TraceEntry")
+      .def_ro("input", &TraceEntry::input)
+      .def_ro("result", &TraceEntry::result);
+  nb::class_<CallTrace>(m, "CallTrace")
+      .def(nb::init<>())
+      .def(
+          "wrap_valid",
+          [](CallTrace& self, ValidityFn f) {
+            return holding_trace(self, self.wrap_valid(std::move(f)));
+          },
+          nb::arg("f"))
+      .def(
+          "wrap_motion",
+          [](CallTrace& self, MotionValidityFn f) {
+            return holding_trace(self, self.wrap_motion(std::move(f)));
+          },
+          nb::arg("f"))
+      .def("entries", &CallTrace::entries);
+  m.def("first_divergence", &first_divergence, nb::arg("a"), nb::arg("b"));
 }
