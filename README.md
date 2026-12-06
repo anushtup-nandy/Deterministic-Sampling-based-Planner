@@ -24,7 +24,19 @@ Use cases:
 |------|-----------|--------|
 | **T0** | Same binary, same machine | Implicit |
 | **T1** | Across restarts, ASLR, process state | **Hard contract** |
-| **T2** | Across compilers / OS / CPU | Best-effort, documented |
+| **T2** | Across compilers / OS / CPU | Best-effort; matched on 4 toolchains in CI |
+
+Every CI run compares the golden digests across toolchains. They are byte-identical on
+Ubuntu/GCC, Ubuntu/Clang, macOS/Clang (arm64) and Windows/MSVC, including the SE(2) scene,
+which uses `sin`, `cos`, `tgamma` and `pow`:
+
+| Scene | `input_digest` | `solution_digest` |
+|-------|----------------|-------------------|
+| `rrt_connect_r2` | `0xed6219fe5277810e` | `0x83378e206a7c81e2` |
+| `dprm_star_r2` | `0xbd8aed754e34620d` | `0x9336014b20140b5b` |
+| `dprm_star_se2` | `0xa85746e8d2e6358e` | `0x52894e9e4f3c4705` |
+
+That is 3 scenes, so it is evidence for T2, not a proof.
 
 ## Planners
 
