@@ -47,8 +47,14 @@ class StateSpace {
   virtual std::size_t angle_start_index() const;  // default: dim() (no angles)
   // Weight applied to squared angular differences in the metric.
   virtual double angular_weight() const;          // default: 1.0
+  // Vertices strictly between a and b of a polyline that follows the motion
+  // a -> b, for collision checking. Empty: a straight segment.
+  virtual std::vector<State> motion_polyline(const State& a, const State& b) const;  // default: {}
 };
 ```
+
+In Python, every space has `distance(a, b)`, `interpolate(a, b, t)` and
+`motion_polyline(a, b)`.
 
 ### Concrete spaces
 
@@ -56,9 +62,19 @@ class StateSpace {
 |---|---|---|---|
 | `RealVectorSpace(Bounds)` | `<detplan/real_vector_space.hpp>` | R<sup>n</sup>, L2 metric | `0x0001` |
 | `SE2Space(Bounds, double angular_weight = 1.0)` | `<detplan/se2_space.hpp>` | `(x, y, θ)`, θ ∈ [-π, π) | `0x0002` |
+| `ReedsSheppSpace(Bounds, double turning_radius, double chord_tolerance = 1e-3)` | `<detplan/reeds_shepp_space.hpp>` | `(x, y, θ)` for a car that reverses | `0x0003` |
 
 `SE2Space` requires 3-component bounds; `enforce_bounds` clamps x, y and
 *wraps* θ.
+
+`ReedsSheppSpace` moves along the shortest Reeds-Shepp path: arcs of the turning
+radius \( r \) and straight lines, with up to two reversals. `distance` is its
+length, exactly symmetric in `a` and `b`. `motion_polyline` returns points on
+the path, every cusp included, such that each chord stays within
+`chord_tolerance` of the arc it replaces. `angular_weight()` is \( r^2 \), used
+only by the nearest-neighbour search. It throws `std::invalid_argument` for
+bounds that are not 3 finite intervals with `low < high`, \( r \le 0 \), or a
+tolerance outside \( (0, r) \). See [Car-like robots](../guide/car.md).
 
 ## Parameters and results — `<detplan/planner.hpp>`
 
@@ -110,7 +126,9 @@ Both implementations are stateless — `solve()` is a pure function.
 | `DPRMStar` | `<detplan/dprm_star.hpp>` | Halton-sampled PRM*, radius \( r_n = \gamma^* n^{-1/d} \), Dijkstra keyed on `(cost, node_index)` |
 
 `DPRMStar` assumes `is_motion_valid` is symmetric (each undirected edge checked
-once) — true for geometric checkers.
+once) — true for geometric checkers. It weights edges by the nearest-neighbour
+metric, which for `ReedsSheppSpace` is only a heuristic: paths are valid but not
+shortest. Use `RRTConnect` (then `shortcut`) for cars.
 
 ## Collision world — `<detplan/world.hpp>`
 
@@ -123,18 +141,25 @@ class World {
   std::size_t   dim() const;
   bool          is_valid(const State& s) const;
   bool          is_motion_valid(const State& a, const State& b) const;
+  bool          is_motion_valid(const StateSpace& space, const State& a, const State& b) const;
   std::uint64_t hash() const;
 };
 
 PlanResult solve(Planner& planner, const State& start, const State& goal,
                  const StateSpace& space, const World& world, PlannerParams params);
+PlanResult shortcut(const PlanResult& result, const StateSpace& space, const World& world,
+                    const PlannerParams& params);
 ```
 
 - A point robot: inflate obstacles by the robot's radius.
 - A `State` is placed by its first `dim` coordinates; extra ones (SE(2)'s θ) are
   ignored. A `State` shorter than `dim` is invalid.
-- `is_motion_valid` is exact against the straight segment, with no resolution to
-  tune, so a wall thinner than the step size is never skipped.
+- `is_motion_valid(a, b)` is exact against the straight segment, with no
+  resolution to tune, so a wall thinner than the step size is never skipped.
+- `is_motion_valid(space, a, b)` checks each straight piece of
+  `a → space.motion_polyline(a, b) → b`: the same exact check for straight-line
+  spaces, the curve within `chord_tolerance` for `ReedsSheppSpace`. `solve()` and
+  `shortcut(result, space, world, params)` use it.
 - Bad input (`dim == 0`, wrong corner size, `low > high`, negative radius) throws
   `std::invalid_argument` (`ValueError` in Python).
 - `hash()` is FNV-1a over `dim` and every obstacle's exact bits, in insertion
@@ -163,12 +188,34 @@ motion. Deterministic, with no seed. Returns `result` unchanged unless it is
 waypoints.
 
 The result is only as good as the motion check: a checker that samples a segment
-can approve one that clips an obstacle between samples. With a `World`, pass
-`world.is_motion_valid`.
+can approve one that clips an obstacle between samples. With a `World`, pass the
+world itself (the overload in `<detplan/world.hpp>`), which also follows curved
+motions.
 
 ```python
-short = dp.shortcut(r, space, world.is_motion_valid, params)
+short = dp.shortcut(r, space, world, params)
 ```
+
+## Timing — `<detplan/trajectory.hpp>`
+
+```cpp
+class Trajectory {
+ public:
+  Trajectory(std::vector<State> path, std::vector<double> max_velocity,
+             std::vector<double> max_acceleration);
+  double                     duration() const;
+  const std::vector<double>& waypoint_times() const;  // front() 0, back() duration()
+  State                      position(double t) const;  // t clamped to [0, duration()]
+  State                      velocity(double t) const;
+};
+```
+
+Rest-to-rest timing of an \( \mathbb{R}^n \) path: it stops at every waypoint,
+so it never leaves the checked segments, and each segment is time-optimal under
+per-joint \( |v_i| \le \) `max_velocity[i]` and \( |a_i| \le \)
+`max_acceleration[i]`. It throws `std::invalid_argument` (`ValueError`) for an
+empty path, mismatched sizes, a non-finite waypoint, or a limit that is not
+finite and positive. See [Timing a path](../guide/trajectory.md).
 
 ## Divergence tracing — `<detplan/trace.hpp>`
 
