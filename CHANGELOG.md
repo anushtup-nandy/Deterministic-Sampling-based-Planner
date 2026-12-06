@@ -20,6 +20,16 @@ if no API changed.
   Python) behind `DETPLAN_BUILD_EXAMPLES`; docs Usage page generated from them.
 - Differential validity vs OMPL (3 fixed scenes) behind `DETPLAN_DIFFERENTIAL`,
   run in CI; `examples/visualize.py` renders the README figure.
+- `World` (`<detplan/world.hpp>`): native boxes and spheres in Rⁿ for a point
+  robot, exact segment motion checks, content hash. `solve(planner, …, world,
+  params)` sets `env_hash` from it. New golden 3D World scene, included in the CI
+  cross-toolchain comparison.
+- `shortcut()` (`<detplan/shortcut.hpp>`): deterministic greedy path shortcutting.
+- `CallTrace` and `first_divergence()` (`<detplan/trace.hpp>`): record
+  validity-callback calls and find where two runs diverged.
+- Python: `World`, `shortcut`, `CallTrace`, `TraceEntry`, `first_divergence`.
+- `examples/plan_arm_mujoco.py`: 7-joint arm planning with MuJoCo as the
+  collision checker, run in CI.
 
 ### Fixed
 - `DPRMStar::solve` rejects dimension-mismatched start/goal (was UB-adjacent).
