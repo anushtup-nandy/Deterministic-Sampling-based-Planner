@@ -62,6 +62,7 @@ nav:
   - Guide:
       - Planning basics: guide/planning.md
       - SE(2) planning: guide/se2.md
+      - Timing a path: guide/trajectory.md
       - Digest pinning in CI: guide/digest-pinning.md
       - Python bindings: guide/python.md
   - Reference:
