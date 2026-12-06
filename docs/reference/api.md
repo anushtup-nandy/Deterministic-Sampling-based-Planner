@@ -1,7 +1,7 @@
 # API reference
 
-The public surface is deliberately tiny: five headers under
-`include/detplan/`, eleven types. Everything else (`KdTree`, the PRNG, Halton/
+The public surface is deliberately small: the headers under
+`include/detplan/`. Everything else (`KdTree`, the PRNG, Halton/
 Sobol, quantisation, digests) is an implementation detail in `src/` and not
 installed.
 
@@ -111,6 +111,101 @@ Both implementations are stateless — `solve()` is a pure function.
 
 `DPRMStar` assumes `is_motion_valid` is symmetric (each undirected edge checked
 once) — true for geometric checkers.
+
+## Collision world — `<detplan/world.hpp>`
+
+```cpp
+class World {
+ public:
+  explicit World(std::size_t dim);
+  void add_box(std::vector<double> low, std::vector<double> high);  // closed box
+  void add_sphere(std::vector<double> center, double radius);       // closed ball
+  std::size_t   dim() const;
+  bool          is_valid(const State& s) const;
+  bool          is_motion_valid(const State& a, const State& b) const;
+  std::uint64_t hash() const;
+};
+
+PlanResult solve(Planner& planner, const State& start, const State& goal,
+                 const StateSpace& space, const World& world, PlannerParams params);
+```
+
+- A point robot: inflate obstacles by the robot's radius.
+- A `State` is placed by its first `dim` coordinates; extra ones (SE(2)'s θ) are
+  ignored. A `State` shorter than `dim` is invalid.
+- `is_motion_valid` is exact against the straight segment, with no resolution to
+  tune, so a wall thinner than the step size is never skipped.
+- Bad input (`dim == 0`, wrong corner size, `low > high`, negative radius) throws
+  `std::invalid_argument` (`ValueError` in Python).
+- `hash()` is FNV-1a over `dim` and every obstacle's exact bits, in insertion
+  order. It is part of the digest contract.
+- `solve()` replaces `params.env_hash` with `world.hash()`, so the environment
+  identity can't go stale.
+
+```python
+world = dp.World(3)
+world.add_box([4.0, 0.0, 0.0], [6.0, 8.0, 10.0])
+r = dp.RRTConnect().solve(start, goal, space, world, params)
+```
+
+## Path shortcutting — `<detplan/shortcut.hpp>`
+
+```cpp
+PlanResult shortcut(const PlanResult& result, const StateSpace& space,
+                    const MotionValidityFn& is_motion_valid, const PlannerParams& params);
+```
+
+From each kept waypoint, jump to the farthest later waypoint reachable by a valid
+motion. Deterministic, with no seed. Returns `result` unchanged unless it is
+`kSolved` with ≥ 3 waypoints. It recomputes `path`, `cost` and
+`solution_digest`, keeps `input_digest`, and adds its checks to
+`stats.collision_checks`. Worst case \( O(n^2) \) motion checks for \( n \)
+waypoints.
+
+The result is only as good as the motion check: a checker that samples a segment
+can approve one that clips an obstacle between samples. With a `World`, pass
+`world.is_motion_valid`.
+
+```python
+short = dp.shortcut(r, space, world.is_motion_valid, params)
+```
+
+## Divergence tracing — `<detplan/trace.hpp>`
+
+```cpp
+struct TraceEntry { std::uint64_t input; bool result; };
+
+class CallTrace {  // non-copyable, non-movable
+ public:
+  ValidityFn                     wrap_valid(ValidityFn f);
+  MotionValidityFn               wrap_motion(MotionValidityFn f);
+  const std::vector<TraceEntry>& entries() const;
+};
+
+std::optional<std::size_t> first_divergence(const std::vector<TraceEntry>& a,
+                                            const std::vector<TraceEntry>& b);
+```
+
+Wrap both callbacks for each run, then compare the traces. On one build the
+planner is deterministic, so at the first differing entry:
+
+| Entry at `k` | Meaning |
+|---|---|
+| same `input`, different `result` | your checker answered the same question differently (nondeterministic checker) |
+| different `input` | the planner asked a different question (cross-platform floating-point drift) |
+
+`input` hashes the exact bits of the queried state(s), so entries from different
+processes or machines compare directly. Dump them to compare.
+
+In C++, the trace must outlive the callbacks it wrapped. In Python, a wrapped
+callable keeps its trace alive.
+
+```python
+a, b = dp.CallTrace(), dp.CallTrace()
+dp.RRTConnect().solve(start, goal, space, a.wrap_valid(free), a.wrap_motion(motion), params)
+dp.RRTConnect().solve(start, goal, space, b.wrap_valid(free), b.wrap_motion(motion), params)
+k = dp.first_divergence(a.entries(), b.entries())  # None when the runs agree
+```
 
 ## Version — `<detplan/version.hpp>`
 
