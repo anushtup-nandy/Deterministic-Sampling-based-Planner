@@ -148,4 +148,4 @@ class ReedsSheppSpace : public StateSpace {
 - **Shared angle wrap.** `wrap_angle` moved to `src/spaces/angle.hpp` (it would have been the third copy).
 - **OMPL parity covers distance only.** Different Reeds-Shepp paths often tie for shortest, and OMPL (built with FMA) can round to the other one, so midpoints are not comparable. All 18 words occur in the 30 000 test pairs.
 - **Car footprint.** The parking example covers the car with three discs checked through callbacks: inflating by the circumscribed radius left the parked car 1.4 m from the kerb.
-- **Open risk.** T2 for the Reeds-Shepp golden scene (`atan2`, `asin`, `acos`, frequent ties) is unverified until the cross-toolchain CI job runs.
+- **T2 hardening.** Rebuilding with every `sin`/`cos`/`atan2`/`asin`/`acos` nudged ±1 ulp (a stand-in for another platform's libm) changed the golden Reeds-Shepp digest in 8 of 40 trials: near-ties between words flipped. Treating lengths within 1e-10 (relative) as tied fixes it: 0 of 400 trials change, and the golden digest is the same. The cross-toolchain CI job is still the real test.
