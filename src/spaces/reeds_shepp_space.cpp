@@ -232,7 +232,10 @@ void search(Formula formula, ToLengths lengths, std::size_t word, std::size_t mi
       if (timeflip) l = -l;
       total += std::fabs(l);
     }
-    if (total < best.total) best = Path{w, len, total};
+    // Different words often tie for shortest. Treating lengths within 1e-10
+    // as equal keeps the first word found, so 1-ulp differences between
+    // platforms' sin/cos/atan2/asin/acos don't flip the choice.
+    if (best.total - total > 1e-10 * total) best = Path{w, len, total};
   };
   double t = 0.0;
   double u = 0.0;
