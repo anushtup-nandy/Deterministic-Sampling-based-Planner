@@ -87,7 +87,9 @@ Trajectory::Progress Trajectory::progress(double t) const {
   const Segment&    seg   = segments_[k];
   const double      tau   = t - times_[k];
 
-  if (tau >= seg.duration) return {k, 1.0, 0.0};
+  // times_ is a running sum, so t - times_[k] can land an ulp short of the
+  // duration at the segment's end time; test the end time itself too.
+  if (t >= times_[k + 1] || tau >= seg.duration) return {k, 1.0, 0.0};
   if (tau < seg.t_accel) return {k, 0.5 * seg.accel * tau * tau, seg.accel * tau};
   const double left = seg.duration - tau;
   if (left > seg.t_accel) {
