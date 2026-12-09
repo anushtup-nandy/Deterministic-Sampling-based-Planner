@@ -260,7 +260,7 @@ Generated at configure time:
 
 ```cpp
 #define DETPLAN_VERSION_MAJOR 0
-#define DETPLAN_VERSION_MINOR 1
+#define DETPLAN_VERSION_MINOR 2
 #define DETPLAN_VERSION_PATCH 0
-#define DETPLAN_VERSION "0.1.0"
+#define DETPLAN_VERSION "0.2.0"
 ```

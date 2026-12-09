@@ -5,7 +5,7 @@ Changelog](https://keepachangelog.com/en/1.1.0/); versioning: SemVer, with one
 extra rule — **any change to a golden solution digest is a major bump**, even
 if no API changed.
 
-## [Unreleased]
+## [0.2.0] — 2026-12-09
 
 ### Added
 - `PlannerParams::env_hash` — caller-supplied environment identity folded into
