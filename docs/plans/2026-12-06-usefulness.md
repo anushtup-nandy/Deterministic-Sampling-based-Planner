@@ -8,7 +8,7 @@
 
 **Tech Stack:** C++17, CMake presets, GoogleTest, nanobind v2.4.0, MuJoCo (Python example only).
 
-**Spec:** [`docs/future.md`](../future.md) §1–§4. Deviations are listed below; this plan wins where they conflict.
+**Spec:** `docs/future.md` §1–§4 (local only). Deviations are listed below; this plan wins where they conflict.
 
 ## Ponytail-ultra cuts (deviations from `future.md`)
 

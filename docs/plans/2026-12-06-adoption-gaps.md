@@ -8,7 +8,7 @@
 
 **Tech Stack:** C++17, GoogleTest, nanobind, MuJoCo + Pillow (example only), matplotlib (example only), OMPL (cross-validation only, behind `DETPLAN_DIFFERENTIAL`).
 
-**Spec:** the gaps list in the 2026-12-06 session ("How developers will use it"); [`future.md`](../future.md).
+**Spec:** the gaps list in the 2026-12-06 session ("How developers will use it"); `docs/future.md` (local only).
 
 ## Decisions (ponytail ultra)
 
