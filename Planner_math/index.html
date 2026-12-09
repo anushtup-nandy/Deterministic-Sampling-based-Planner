@@ -1,0 +1,1269 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Deterministic sampling-based motion planning in C++17">
+      
+      
+      
+        <link rel="canonical" href="https://anushtup-nandy.github.io/Deterministic-Sampling-based-Planner/Planner_math/">
+      
+      
+        <link rel="prev" href="../validation/">
+      
+      
+        <link rel="next" href="../contributing/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Design rationale - detplan</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#deterministic-sampling-based-planner-project-spec-status-draft" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="detplan" class="md-header__button md-logo" aria-label="detplan" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 3v6h2.95l2 6H6v6h6v-4.59L17.41 11H22V5h-6v4.57L10.59 15H9.06l-2-6H8V3M4 5h2v2H4m14 0h2v2h-2M8 17h2v2H8Z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            detplan
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Design rationale
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/anushtup-nandy/Deterministic-Sampling-based-Planner" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    anushtup-nandy/detplan
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="detplan" class="md-nav__button md-logo" aria-label="detplan" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 3v6h2.95l2 6H6v6h6v-4.59L17.41 11H22V5h-6v4.57L10.59 15H9.06l-2-6H8V3M4 5h2v2H4m14 0h2v2h-2M8 17h2v2H8Z"/></svg>
+
+    </a>
+    detplan
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/anushtup-nandy/Deterministic-Sampling-based-Planner" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    anushtup-nandy/detplan
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planning basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/se2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SE(2) planning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/trajectory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timing a path
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/car/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Car-like robots
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/digest-pinning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digest pinning in CI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python bindings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build & CMake options
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explanation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Explanation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../determinism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Determinism
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation & benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design rationale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/anushtup-nandy/Deterministic-Sampling-based-Planner/edit/main/docs/Planner_math.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="deterministic-sampling-based-planner-project-spec-status-draft">Deterministic Sampling-Based Planner — Project Spec status: draft</h1>
+<h1 id="deterministic-sampling-based-planner">Deterministic Sampling-Based Planner</h1>
+<blockquote>
+<p>A small C++ planning library whose headline guarantee is <strong>bit-for-bit reproducibility</strong>: identical <code>(start, goal, environment, seed)</code> produces a byte-identical path, every run, forever. Sampling-based planners that are also <em>provably deterministic</em> do not exist as a clean, tested open-source package. This is the gap.</p>
+</blockquote>
+<p>The point of the project is not "another RRT." It is to treat <strong>determinism as a first-class, tested property</strong> and to do the software engineering around it to a standard that most robotics code never reaches. That combination — a real but unglamorous pain point, solved with visible rigour — is what earns recognition.</p>
+<hr />
+<h2 id="1-thesis-positioning">1. Thesis &amp; positioning</h2>
+<p>OMPL is the incumbent and is excellent, but it treats reproducibility as a logging/database concern, not an algorithmic guarantee; its planners are seeded but determinism across runs/builds is not a contract you can lean on. The value proposition here is narrow and sharp:</p>
+<ul>
+<li><strong>What people actually want.</strong> Reproducible planning for CI/regression testing, for safety cases ("the certified system produces the same plan"), for debugging ("I cannot reproduce the failure"), and for the increasingly common requirement that a planner be a <em>pure function</em> of its inputs so it can sit inside a deterministic replay/simulation harness.</li>
+<li><strong>Why it's hard enough to be interesting.</strong> Naïve "just set a seed" does not work. The non-determinism lives in places that look innocent — distribution sampling, container iteration order, floating-point reduction order, transcendental functions, and tie-breaking in nearest-neighbour queries. Closing all of them is a genuine engineering problem with a satisfying, demonstrable result.</li>
+<li><strong>Why it fits you.</strong> You have already solved the conceptually hardest piece in production (position-quantised PRNG seeding to defeat float-rounding sensitivity). This is extracting and generalising something you understand, not learning a new domain on a deadline.</li>
+</ul>
+<p><strong>Non-goals.</strong> Not competing with OMPL on planner breadth. Not a perception/collision-geometry library (wrap an existing one). Not torque-level or kinodynamic planning in v1 — geometric planning only.</p>
+<hr />
+<h2 id="2-determinism-the-technical-core">2. Determinism: the technical core</h2>
+<p>Define the guarantee in <strong>tiers</strong>, and be explicit in the README about which tier the library promises. This honesty is itself a selling point.</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Guarantee</th>
+<th>Difficulty</th>
+<th>v1 scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>T0 — Repeatability</strong></td>
+<td>Same binary, same machine → identical output</td>
+<td>Trivial-ish</td>
+<td>Implicit</td>
+</tr>
+<tr>
+<td><strong>T1 — Run-independence</strong></td>
+<td>Across restarts, address layouts, wall-clock, regardless of process state → identical output</td>
+<td>Moderate</td>
+<td><strong>Hard contract</strong></td>
+</tr>
+<tr>
+<td><strong>T2 — Build/platform-independence</strong></td>
+<td>Across compilers / OS / CPU → byte-identical output</td>
+<td>Hard</td>
+<td><strong>Best-effort, documented</strong></td>
+</tr>
+</tbody>
+</table>
+<p>T1 is the headline promise and is fully achievable. T2 is the research-grade stretch; treat it as a documented aspiration with a clearly-stated constraint set, not a silent claim.</p>
+<h3 id="21-inventory-of-non-determinism-sources">2.1 Inventory of non-determinism sources</h3>
+<p>This list <em>is</em> the design. Each item is both a hazard and a test target.</p>
+<ol>
+<li>
+<p><strong>PRNG portability.</strong> <code>std::mt19937</code> is well-defined and portable in its raw output, but <code>std::uniform_real_distribution</code> and <code>std::normal_distribution</code> are <strong>not</strong> portable — the standard does not fix the algorithm, so the same engine + same seed yields different reals across libstdc++/libc++/MSVC. <em>Decision:</em> implement the distribution transforms in-library (canonical <span class="arithmatex">\([0,1)\)</span> mapping via fixed bit manipulation), never rely on <code>&lt;random&gt;</code> distributions. This single decision buys most of T2 on the sampling side.</p>
+</li>
+<li>
+<p><strong>Seed derivation from physical state.</strong> Deriving the stream seed from <code>(start, goal)</code> must be insensitive to float rounding. Quantise positions to a fixed resolution (your 1 mm hash) and angles to a fixed grid before hashing, so two callers that compute the "same" query through different float paths still seed identically. The quantum is a public, documented parameter.</p>
+</li>
+<li>
+<p><strong>Container iteration order.</strong> Any iteration over a hash-based container (<code>unordered_map/set</code>) leaks allocator/hash state into control flow. <em>Decision:</em> ban hash-ordered iteration in algorithmic paths; iterate over ordered containers or explicitly index-sorted views.</p>
+</li>
+<li>
+<p><strong>Nearest-neighbour tie-breaking.</strong> When two candidates are equidistant (exactly, after quantisation, or within tolerance), the choice must be a pure function of the data — break ties by ascending node index, never by insertion/memory order. The NN structure (k-d tree / GNAT) must itself build deterministically.</p>
+</li>
+<li>
+<p><strong>Floating-point reduction order.</strong> <span class="arithmatex">\(\sum\)</span> over neighbours, cost accumulation, and any reduction must use a <strong>fixed evaluation order</strong>. No unordered parallel reductions. Compile with contraction disabled (<code>-ffp-contract=off</code>) so FMA fusion does not silently change results between targets; document this as a build requirement for T2.</p>
+</li>
+<li>
+<p><strong>Transcendental functions.</strong> SE(2)/SE(3) interpolation calls <code>sin/cos/atan2</code>, and libm implementations are not bit-identical across platforms. This is the true T2 blocker. <em>Decision:</em> for T1, the platform's libm is fine. For T2, offer an optional vendored, correctly-rounded math path (or restrict the angle quantum and use a fixed table) and document the trade-off. Do <strong>not</strong> pretend T2 holds while calling the system <code>sin</code>.</p>
+</li>
+<li>
+<p><strong>Threading.</strong> The deterministic core is <strong>single-threaded by contract.</strong> Any parallelism (e.g. parallel edge validation) is opt-in and must use a deterministic reduction with fixed work partitioning, or it is excluded from the determinism guarantee. State this loudly.</p>
+</li>
+</ol>
+<h3 id="22-the-provenance-hash">2.2 The provenance hash</h3>
+<p>Every <code>PlanResult</code> carries a <code>solution_digest</code>: a hash over the canonicalised waypoint sequence (quantised coordinates, fixed serialisation order). This is the object that tests assert on and that users put in CI golden files. Also expose an <code>input_digest</code> over <code>(state_space_id, start, goal, env_hash, seed, params)</code> so a result is self-describing: <em>this output came from exactly this input.</em></p>
+<hr />
+<h2 id="3-planners-v1">3. Planners (v1)</h2>
+<p>Two, deliberately. One familiar planner made deterministic (credibility/onboarding), one planner whose structure is <em>naturally</em> suited to determinism (the interesting one).</p>
+<h3 id="31-deterministic-rrt-connect-the-patch">3.1 Deterministic RRT-Connect (the patch)</h3>
+<p>Standard bidirectional RRT-Connect, but every stochastic decision — sample, goal-bias coin, extension step — draws from the single deterministic stream; NN ties broken by index; tree node ordering fixed. This is the "I made the planner you already use reproducible" result. Easy to explain, easy to benchmark against OMPL's <code>RRTConnect</code> for <em>validity</em> parity.</p>
+<h3 id="32-d-prm-low-dispersion-deterministic-prm">3.2 D-PRM* (low-dispersion deterministic PRM*)</h3>
+<p>The theoretically grounded one. Replace i.i.d. random sampling with a <strong>low-dispersion deterministic sequence</strong> (Halton, then Sobol). The relevant quantity for planning is <strong>dispersion</strong>, not discrepancy: $$ \delta(P; X) ;=; \sup_{x \in X}; \min_{p \in P}; \lVert x - p\rVert, $$ which controls resolution completeness, whereas discrepancy controls integration error. Low-dispersion sequences achieve <span class="arithmatex">\(\delta(P_n) \sim n^{-1/d}\)</span>.</p>
+<p>The pay-off is not just reproducibility. Deterministic low-dispersion sampling admits asymptotic optimality with a connection radius that scales as $$ r_n ;\propto; n^{-1/d}, $$ i.e. <em>without</em> the <span class="arithmatex">\(\big(\tfrac{\log n}{n}\big)^{1/d}\)</span> factor that i.i.d. PRM* requires (Janson, Ichter &amp; Pavone, IJRR 2018). So D-PRM* is simultaneously <strong>deterministic</strong> and <strong>theoretically at least as good</strong> as randomised PRM* — that framing is the headline of the eventual writeup, and it is defensible.</p>
+<p>The <code>*</code> (rewiring) gives anytime cost improvement; ship it but make rewiring deterministic via fixed candidate ordering.</p>
+<hr />
+<h2 id="4-api-surface">4. API surface</h2>
+<p>Keep the core tiny and orthogonal — this is where "good software practice" is visible. The user supplies a state space, a validity checker, and a distance metric; the planner is generic over them.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// State space: representation, sampling, interpolation, distance.</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1">// Implementations: RealVectorSpace&lt;N&gt;, SE2Space, SE3Space (v1).</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">class</span><span class="w"> </span><span class="nc">StateSpace</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="nf">dim</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w">        </span><span class="nf">enforce_bounds</span><span class="p">(</span><span class="n">State</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="kt">double</span><span class="w">      </span><span class="nf">distance</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">State</span><span class="o">&amp;</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">State</span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">State</span><span class="w">       </span><span class="nf">interpolate</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">State</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">State</span><span class="o">&amp;</span><span class="w"> </span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="k">virtual</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">uint64_t</span><span class="w"> </span><span class="nf">id</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">   </span><span class="c1">// feeds input_digest</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">};</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1">// Determinism lives here: a portable, in-house sampler, NOT std::distributions.</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="k">class</span><span class="w"> </span><span class="nc">LowDiscrepancySampler</span><span class="w"> </span><span class="p">{</span><span class="w">     </span><span class="c1">// Halton / Sobol</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span><span class="k">explicit</span><span class="w"> </span><span class="n">LowDiscrepancySampler</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">seed</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">dim</span><span class="p">);</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">next</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">unit_cube_point</span><span class="p">);</span><span class="w">   </span><span class="c1">// deterministic, index-driven</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="p">};</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1">// User-provided; must itself be deterministic &amp; side-effect-free.</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="k">using</span><span class="w"> </span><span class="n">ValidityFn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">bool</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">State</span><span class="o">&amp;</span><span class="p">)</span><span class="o">&gt;</span><span class="p">;</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="k">using</span><span class="w"> </span><span class="n">MotionValidityFn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">bool</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">State</span><span class="o">&amp;</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">State</span><span class="o">&amp;</span><span class="p">)</span><span class="o">&gt;</span><span class="p">;</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="k">struct</span><span class="w"> </span><span class="nc">PlannerParams</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">seed</span><span class="p">;</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">  </span><span class="kt">double</span><span class="w">        </span><span class="n">position_quantum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-3</span><span class="p">;</span><span class="w">   </span><span class="c1">// metres, for seed derivation</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">  </span><span class="kt">double</span><span class="w">        </span><span class="n">angle_quantum</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-3</span><span class="p">;</span><span class="w">   </span><span class="c1">// radians</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w">   </span><span class="n">max_samples</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="mi">10000</span><span class="p">;</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">  </span><span class="c1">// planner-specific knobs (goal_bias, connection_radius_gamma, ...)</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="p">};</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="k">struct</span><span class="w"> </span><span class="nc">PlanResult</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="w">  </span><span class="n">Status</span><span class="w">              </span><span class="n">status</span><span class="p">;</span><span class="w">          </span><span class="c1">// Solved / Approximate / Timeout / Invalid</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">State</span><span class="o">&gt;</span><span class="w">  </span><span class="n">path</span><span class="p">;</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">  </span><span class="kt">double</span><span class="w">              </span><span class="n">cost</span><span class="p">;</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="kt">uint64_t</span><span class="w">       </span><span class="n">input_digest</span><span class="p">;</span><span class="w">    </span><span class="c1">// self-describing</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="kt">uint64_t</span><span class="w">       </span><span class="n">solution_digest</span><span class="p">;</span><span class="w"> </span><span class="c1">// the thing CI asserts on</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="w">  </span><span class="n">PlannerStats</span><span class="w">        </span><span class="n">stats</span><span class="p">;</span><span class="w">           </span><span class="c1">// samples, NN queries, time (non-contractual)</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="p">};</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="k">class</span><span class="w"> </span><span class="nc">Planner</span><span class="w"> </span><span class="p">{</span><span class="w">                        </span><span class="c1">// RRTConnect, DPRMStar implement this</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="w">  </span><span class="n">PlanResult</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">State</span><span class="o">&amp;</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">State</span><span class="o">&amp;</span><span class="w"> </span><span class="n">goal</span><span class="p">,</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">StateSpace</span><span class="o">&amp;</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">ValidityFn</span><span class="o">&amp;</span><span class="p">,</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="w">                   </span><span class="k">const</span><span class="w"> </span><span class="n">MotionValidityFn</span><span class="o">&amp;</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">PlannerParams</span><span class="o">&amp;</span><span class="p">);</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a><span class="p">};</span>
+</code></pre></div>
+<p>Design rules worth enforcing as project conventions:</p>
+<ul>
+<li><code>solve()</code> is a <strong>pure function</strong> of its arguments. No globals, no clocks in control flow, no <code>static</code> mutable state. (Time may be <em>measured</em> into <code>stats</code>, never <em>branched on</em>.)</li>
+<li>Collision geometry is the user's job; ship an optional adapter for one library (FCL) as an example, not a hard dependency.</li>
+<li>Python bindings via <strong>nanobind</strong> (lighter, modern) exposing the same surface, returning the digests so determinism is testable from Python too.</li>
+</ul>
+<hr />
+<h2 id="5-test-strategy-the-part-that-earns-respect">5. Test strategy — the part that earns respect</h2>
+<p>This section is the differentiator. Most planning repos have a demo <code>main()</code> and no tests. Yours will have a determinism suite that <em>proves the headline claim</em>.</p>
+<ol>
+<li>
+<p><strong>The headline property test.</strong> <span class="arithmatex">\(\forall\)</span> problem <span class="arithmatex">\(q\)</span> in a corpus, <span class="arithmatex">\(\forall\)</span> repeats <span class="arithmatex">\(k\)</span>: <code>solve(q).solution_digest</code> is identical across all <span class="arithmatex">\(k\)</span> runs, across process restarts, and across <code>LD_PRELOAD</code>/ASLR perturbation. This is the one-line claim the README makes, mechanically verified.</p>
+</li>
+<li>
+<p><strong>Golden-master regression.</strong> Canonical problem set with checked-in expected digests. CI fails if any digest changes — so <em>any</em> accidental non-determinism (a new <code>unordered_map</code>, an unintended <code>-ffast-math</code>) is caught at PR time. This is the test that makes the property <em>stay</em> true.</p>
+</li>
+<li>
+<p><strong>Metamorphic / equivariance tests.</strong> Translating the whole problem by <span class="arithmatex">\(v\)</span> translates the solution by <span class="arithmatex">\(v\)</span> (for <code>RealVectorSpace</code>); rotating an SE(2) problem rotates the path. These catch subtle frame/quantisation bugs that golden tests alone miss, and they read as genuinely thoughtful.</p>
+</li>
+<li>
+<p><strong>Differential testing vs OMPL.</strong> Not for determinism (OMPL isn't deterministic) but for <strong>validity parity</strong>: on shared benchmark scenes, your paths are collision-free, connect start→goal, and land within a cost factor of OMPL's. Establishes you aren't deterministic-but-wrong.</p>
+</li>
+<li>
+<p><strong>Cross-platform CI matrix.</strong> <code>{ubuntu, macos, windows} × {gcc, clang, msvc}</code>. T1 must pass on every cell. The matrix doubling as the T2 evidence base (which cells achieve byte-identity) is honest and informative.</p>
+</li>
+<li>
+<p><strong>Sanitizers &amp; fuzzing.</strong> ASan/UBSan in CI; a libFuzzer target on the input surface (random spaces/obstacles) asserting "never crashes, never returns an invalid path." TSan only on the opt-in parallel path.</p>
+</li>
+<li>
+<p><strong>Coverage gate</strong> (e.g. ≥90% on the core) and <strong>clang-tidy/clang-format</strong> as required checks.</p>
+</li>
+</ol>
+<hr />
+<h2 id="6-engineering-scaffolding-the-teaches-good-practice-checklist">6. Engineering scaffolding (the "teaches good practice" checklist)</h2>
+<ul>
+<li><strong>Build:</strong> CMake with presets; library + tests + bindings as separate targets; <code>FetchContent</code> for test deps only.</li>
+<li><strong>CI:</strong> GitHub Actions running the matrix above, sanitizers, coverage, lint, and a docs build, all required to merge.</li>
+<li><strong>Versioning:</strong> SemVer; the determinism guarantee tier is part of the API contract — a digest change is by definition a <strong>major</strong> version bump, and you document it that way. (This rule is itself a memorable, quotable design decision.)</li>
+<li><strong>Docs:</strong> mkdocs-material site with a "Determinism" page that <em>is</em> the tier table plus the non-determinism inventory. Doxygen for API reference.</li>
+<li><strong>Hygiene:</strong> conventional commits, a CHANGELOG, a CONTRIBUTING that explains the determinism invariants a PR must not break, pre-commit hooks.</li>
+</ul>
+<hr />
+<h2 id="7-milestones-1-month-of-evenings-4060-h">7. Milestones (~1 month of evenings, ~40–60 h)</h2>
+<p>Scoped so there is an <em>announceable</em> artifact even if weeks 3–4 slip. MVP is end of Week 2.</p>
+<p><strong>Week 1 — skeleton + determinism harness.</strong> <code>RealVectorSpace&lt;N&gt;</code>, the portable sampler (uniform + Halton), <code>ValidityFn</code> interface, repo scaffolding, CI green on an empty test. Land the headline property test against a trivial straight-line planner first — <em>build the determinism test before the planner.</em> This ordering is the whole philosophy.</p>
+<p><strong>Week 2 — Deterministic RRT-Connect (MVP, announceable).</strong> Working planner in 2D/3D, headline + golden + one metamorphic test passing on the full CI matrix at <strong>T1</strong>. Docs site live with the tier table. <em>This is a shippable "show HN / r/robotics" post on its own:</em> "A motion planner that returns the same path every time, with the tests to prove it."</p>
+<p><em><em>Week 3 — D-PRM<em>.</em></em> Halton-sampled PRM</em> with deterministic rewiring; dispersion-scaled connection radius; SE(2) space. Differential-validity tests vs OMPL on 2–3 standard scenes. Benchmark page (success rate, cost, time distributions with proper statistics, not single numbers).</p>
+<p><strong>Week 4 — bindings, polish, T2 evidence, launch.</strong> nanobind Python API returning digests; Sobol sampler; the T2 study (which CI cells achieve byte-identity, the libm caveat written up honestly); README/announcement. Optional stretch: SE(3) space.</p>
+<p><strong>Explicit cuts if time runs short:</strong> SE(3), Sobol, the parallel path, and FCL adapter are all deferrable. RRT-Connect + the proven T1 guarantee + clean tests is already a complete, defensible release.</p>
+<hr />
+<h2 id="8-risks-honest-caveats">8. Risks &amp; honest caveats</h2>
+<ul>
+<li><strong>T2 may not be fully reachable without a vendored math library.</strong> That's fine — say so. "T1 guaranteed, T2 best-effort with these constraints" is more credible than a silent over-claim and is itself a talking point.</li>
+<li><strong>Differential testing scope creep.</strong> Resist building an OMPL-comparison framework; a handful of fixed scenes is enough to establish validity parity.</li>
+<li><strong>Naming/positioning.</strong> Lead every description with <em>reproducible / deterministic</em>, not <em>fast</em>. Speed is not the claim and inviting that comparison loses against OMPL.</li>
+<li><strong>IP cleanliness.</strong> This is generic geometric planning with no armatrix specifics — keep it that way (no internal scene formats, no <code>super_planner.py</code> lineage) and it stays unambiguously yours.</li>
+</ul>
+<hr />
+<h2 id="9-open-decisions-for-the-next-iteration-of-this-doc">9. Open decisions (for the next iteration of this doc)</h2>
+<ul>
+<li>Header-only core vs compiled? (Leaning compiled core + thin headers, for the FP-flag control T2 needs.)</li>
+<li>Name. (Candidates to bikeshed later; lead with the determinism framing whatever it is.)</li>
+<li>License: ~~Apache-2.0 vs MIT~~ — <strong>decided 2026-09-08: MIT</strong> (owner preference; relicensed while sole-author).</li>
+<li>Whether the goal-region abstraction is a <code>ValidityFn</code> on the goal or a first-class <code>GoalRegion</code> (affects the API's longevity).</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../validation/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Validation &amp; benchmarks">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Validation & benchmarks
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../contributing/" class="md-footer__link md-footer__link--next" aria-label="Next: Contributing">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Contributing
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link", "content.action.edit"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

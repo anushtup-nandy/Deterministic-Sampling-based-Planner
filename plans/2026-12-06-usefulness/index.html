@@ -1,0 +1,1427 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Deterministic sampling-based motion planning in C++17">
+      
+      
+      
+        <link rel="canonical" href="https://anushtup-nandy.github.io/Deterministic-Sampling-based-Planner/plans/2026-12-06-usefulness/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Usefulness Phase Implementation Plan - detplan</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#usefulness-phase-implementation-plan" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="detplan" class="md-header__button md-logo" aria-label="detplan" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 3v6h2.95l2 6H6v6h6v-4.59L17.41 11H22V5h-6v4.57L10.59 15H9.06l-2-6H8V3M4 5h2v2H4m14 0h2v2h-2M8 17h2v2H8Z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            detplan
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Usefulness Phase Implementation Plan
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="deep-orange"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/anushtup-nandy/Deterministic-Sampling-based-Planner" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    anushtup-nandy/detplan
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="detplan" class="md-nav__button md-logo" aria-label="detplan" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 3v6h2.95l2 6H6v6h6v-4.59L17.41 11H22V5h-6v4.57L10.59 15H9.06l-2-6H8V3M4 5h2v2H4m14 0h2v2h-2M8 17h2v2H8Z"/></svg>
+
+    </a>
+    detplan
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/anushtup-nandy/Deterministic-Sampling-based-Planner" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    anushtup-nandy/detplan
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planning basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/se2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SE(2) planning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/trajectory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timing a path
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/car/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Car-like robots
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/digest-pinning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digest pinning in CI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python bindings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build & CMake options
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explanation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Explanation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../determinism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Determinism
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation & benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../Planner_math/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design rationale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#ponytail-ultra-cuts-deviations-from-futuremd" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ponytail-ultra cuts (deviations from future.md)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#global-constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Global Constraints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-focus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review Focus
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#verification-every-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verification (every task)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Verification (every task)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-1-readme-leads-with-the-cross-platform-digest-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 1: README leads with the cross-platform digest table
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-2-native-world-with-exact-motion-checks-and-solve-overload" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 2: Native World with exact motion checks and solve() overload
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-3-golden-3d-world-scene-world-in-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 3: Golden 3D world scene + World in Python
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-4-deterministic-shortcut" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 4: Deterministic shortcut()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-5-7-dof-arm-example-mujoco-shortcut-in-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 5: 7-DOF arm example (MuJoCo) + shortcut in Python
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-6-calltrace-locate-where-two-runs-diverged" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 6: CallTrace — locate where two runs diverged
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task-7-calltrace-in-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task 7: CallTrace in Python
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#done-when" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Done when
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/anushtup-nandy/Deterministic-Sampling-based-Planner/edit/main/docs/plans/2026-12-06-usefulness.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="usefulness-phase-implementation-plan">Usefulness Phase Implementation Plan</h1>
+<blockquote>
+<p><strong>For agentic workers:</strong> REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task, in ponytail <strong>ultra</strong> mode, with a <strong>thermocode</strong> review of each task's diff before its commit. Steps use checkbox (<code>- [ ]</code>) syntax for tracking.</p>
+</blockquote>
+<p><strong>Goal:</strong> Make detplan useful for real 2D/3D and robot-arm planning (roadmap §1–§4) before it is packaged or promoted.</p>
+<p><strong>Architecture:</strong> Every feature sits <em>beside</em> the planners, never inside them: a native <code>World</code> that produces the validity callbacks and the <code>env_hash</code>, a pure <code>shortcut()</code> post-pass over a <code>PlanResult</code>, and a <code>CallTrace</code> that wraps the callbacks. <code>RRTConnect::solve</code> and <code>DPRMStar::solve</code> stay untouched, so the existing golden digests cannot move.</p>
+<p><strong>Tech Stack:</strong> C++17, CMake presets, GoogleTest, nanobind v2.4.0, MuJoCo (Python example only).</p>
+<p><strong>Spec:</strong> <code>docs/future.md</code> §1–§4 (local only). Deviations are listed below; this plan wins where they conflict.</p>
+<h2 id="ponytail-ultra-cuts-deviations-from-futuremd">Ponytail-ultra cuts (deviations from <code>future.md</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>Roadmap item</th>
+<th>Decision</th>
+<th>Revisit when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arm: per-axis wrap mask + weights</td>
+<td><strong>Dropped.</strong> Panda-class arms have finite joint limits; <code>RealVectorSpace(7)</code> already models them</td>
+<td>An arm with a continuous joint shows up</td>
+</tr>
+<tr>
+<td>Batched Python validity</td>
+<td><strong>Dropped.</strong> The native <code>World</code> removes the per-state Python call; in MuJoCo scenes the cost is the physics call, not the binding</td>
+<td>A profiler says the binding dominates</td>
+</tr>
+<tr>
+<td>World: occupancy / voxel grid</td>
+<td><strong>Deferred.</strong> Boxes + spheres, point robot (inflate obstacles by the robot radius)</td>
+<td>A user brings a map</td>
+</tr>
+<tr>
+<td>World motion check resolution</td>
+<td><strong>Removed.</strong> Exact segment-vs-box / segment-vs-sphere tests; no step size to tune</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Divergence report via a per-iteration planner trace</td>
+<td><strong>Reframed:</strong> wrap the callbacks, zero planner changes. On one build the planner is T1-deterministic, so callbacks are the only divergence source; across platforms the recorded <em>inputs</em> show the first drift</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Dataset-generation API</td>
+<td><strong>Dropped.</strong> A Python loop over queries is the API</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Cached roadmaps, multithreading</td>
+<td><strong>Deferred</strong></td>
+<td>A multi-query user / a profiler</td>
+</tr>
+<tr>
+<td>PyPI wheels, launch, SE(3)</td>
+<td><strong>Out of scope</strong> (roadmap §5–§6, §3 SE(3)); separate plans</td>
+<td>This plan is done</td>
+</tr>
+</tbody>
+</table>
+<h2 id="global-constraints">Global Constraints</h2>
+<ul>
+<li>C++17, <code>-Wall -Wextra -Wpedantic -Werror</code>; clang-format 22.1.5 clean; clang-tidy (CI, 22.1.8) clean.</li>
+<li>Determinism rules 1–7 in <code>CLAUDE.md</code> apply to all new <code>src/</code> code (no <code>&lt;random&gt;</code>, no unordered containers, no <code>std::hash</code>, fixed evaluation order, no wall-clock branching, pure functions).</li>
+<li>The three existing golden digests in <code>tests/test_golden_master.cpp</code> must not change.</li>
+<li>FP code lives in <code>src/</code> (built with <code>-ffp-contract=off -fno-fast-math</code>); <code>include/detplan/</code> holds declarations only.</li>
+<li>No new runtime dependency for <code>libdetplan</code>. MuJoCo is an example-only Python dependency.</li>
+<li>Invalid user input at construction raises <code>std::invalid_argument</code> (nanobind maps it to <code>ValueError</code>); invalid <em>queries</em> return <code>Status::kInvalid</code> as today.</li>
+<li>Max 5 files per editing phase; verify green after each.</li>
+<li>Commits: short conventional subject (≤ 60 chars), one logical change each, no <code>Co-Authored-By:</code>.</li>
+<li>Once Task 3 lands, the <code>World::hash()</code> byte layout is part of the digest contract: changing it is a major bump.</li>
+</ul>
+<h2 id="review-focus">Review Focus</h2>
+<ol>
+<li><strong>Zero-length motion</strong> (<code>a == b</code>): <code>is_motion_valid(a, a)</code> must equal <code>is_valid(a)</code>. Test in Task 2.</li>
+<li><strong>Grazing a face</strong>: a segment lying exactly on a box face (axis component 0, coordinate <code>== low</code>) collides, because boxes are closed. Test in Task 2.</li>
+<li><strong>Start or goal inside an obstacle</strong>: <code>solve(..., world, ...)</code> returns <code>kInvalid</code> with <code>input_digest</code> still set. Test in Task 2.</li>
+<li><strong>Thin wall between waypoints</strong>: both endpoints free, segment crosses a 1e-3-thick box: invalid (the case discretised checkers miss). Test in Task 2.</li>
+<li><strong>State/world dimension mismatch</strong>: extra coordinates (SE(2) θ) are ignored; a state shorter than the world is invalid, never an out-of-bounds read. Test in Task 2.</li>
+</ol>
+<h2 id="verification-every-task">Verification (every task)</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cmake<span class="w"> </span>--build<span class="w"> </span>--preset<span class="w"> </span>release<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ctest<span class="w"> </span>--preset<span class="w"> </span>release<span class="w">        </span><span class="c1"># all green</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>cmake<span class="w"> </span>--build<span class="w"> </span>--preset<span class="w"> </span>san<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ctest<span class="w"> </span>--preset<span class="w"> </span>san<span class="w">                </span><span class="c1"># ASan+UBSan green</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>clang-format<span class="w"> </span>--dry-run<span class="w"> </span>-Werror<span class="w"> </span>&lt;changed<span class="w"> </span>C++<span class="w"> </span>files&gt;<span class="w">              </span><span class="c1"># no output</span>
+</code></pre></div>
+<p>Python tasks also run:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cmake<span class="w"> </span>-B<span class="w"> </span>build-extras<span class="w"> </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>Release<span class="w"> </span>-DDETPLAN_BUILD_BINDINGS<span class="o">=</span>ON<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">      </span>-DDETPLAN_BUILD_EXAMPLES<span class="o">=</span>ON<span class="w"> </span>-DDETPLAN_BUILD_TESTS<span class="o">=</span>OFF
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build-extras<span class="w"> </span>--parallel
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="nv">PYTHONPATH</span><span class="o">=</span>build-extras/bindings<span class="w"> </span>python3<span class="w"> </span>bindings/test_bindings.py
+</code></pre></div>
+<hr />
+<h3 id="task-1-readme-leads-with-the-cross-platform-digest-table">Task 1: README leads with the cross-platform digest table</h3>
+<p><strong>Files:</strong>
+- Modify: <code>README.md</code> (Determinism Tiers section)</p>
+<ul>
+<li>[ ] <strong>Step 1:</strong> Under the tier table, add the 3-row digest table from <code>docs/future.md</code> ("The strongest result is buried") with the sentence: identical on Ubuntu/GCC, Ubuntu/Clang, macOS/Clang (arm64), Windows/MSVC in CI; 3 scenes, so evidence, not proof. Change the T2 status cell to <code>Best-effort; matched on 4 toolchains in CI</code>.</li>
+<li>[ ] <strong>Step 2:</strong> Commit: <code>docs: show cross-platform digest match in README</code></li>
+<li>[ ] <strong>Step 3 (owner, not the agent):</strong> tag and publish v0.2.0 from the current <code>[Unreleased]</code> before Task 2's entries land in it. A release is outward-facing.</li>
+</ul>
+<hr />
+<h3 id="task-2-native-world-with-exact-motion-checks-and-solve-overload">Task 2: Native <code>World</code> with exact motion checks and <code>solve()</code> overload</h3>
+<p><strong>Files:</strong>
+- Create: <code>include/detplan/world.hpp</code>, <code>src/collision/world.cpp</code>, <code>tests/test_world.cpp</code>
+- Modify: <code>src/CMakeLists.txt</code> (add <code>collision/world.cpp</code>), <code>tests/CMakeLists.txt</code> (add <code>test_world</code>)</p>
+<p><strong>Interfaces:</strong>
+- Produces:
+  <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">namespace</span><span class="w"> </span><span class="nn">detplan</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1">// Axis-aligned boxes and spheres in R^dim. A State is placed by its first `dim`</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1">// coordinates (a point robot); extra coordinates (e.g. SE(2) theta) are ignored.</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">World</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="k">explicit</span><span class="w"> </span><span class="n">World</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w"> </span><span class="n">dim</span><span class="p">);</span><span class="w">                                      </span><span class="c1">// dim &gt;= 1</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">add_box</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">low</span><span class="p">,</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">high</span><span class="p">);</span><span class="w">       </span><span class="c1">// closed AABB</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="kt">void</span><span class="w"> </span><span class="nf">add_sphere</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="w"> </span><span class="n">center</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">radius</span><span class="p">);</span><span class="w">           </span><span class="c1">// closed ball</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="w">   </span><span class="nf">dim</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="kt">bool</span><span class="w">          </span><span class="nf">is_valid</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">State</span><span class="o">&amp;</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span><span class="kt">bool</span><span class="w">          </span><span class="nf">is_motion_valid</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">State</span><span class="o">&amp;</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">State</span><span class="o">&amp;</span><span class="w"> </span><span class="n">b</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="p">;</span><span class="w">  </span><span class="c1">// exact, straight segment</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="kt">uint64_t</span><span class="w"> </span><span class="nf">hash</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="p">};</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1">// Sets params.env_hash = world.hash() and plans against the world.</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">PlanResult</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span><span class="n">Planner</span><span class="o">&amp;</span><span class="w"> </span><span class="n">planner</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">State</span><span class="o">&amp;</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">State</span><span class="o">&amp;</span><span class="w"> </span><span class="n">goal</span><span class="p">,</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">                 </span><span class="k">const</span><span class="w"> </span><span class="n">StateSpace</span><span class="o">&amp;</span><span class="w"> </span><span class="n">space</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">World</span><span class="o">&amp;</span><span class="w"> </span><span class="n">world</span><span class="p">,</span><span class="w"> </span><span class="n">PlannerParams</span><span class="w"> </span><span class="n">params</span><span class="p">);</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="p">}</span>
+</code></pre></div></p>
+<ul>
+<li>[ ] <strong>Step 1: Write the failing tests</strong> in <code>tests/test_world.cpp</code>:</li>
+<li><code>World.PointInsideBoxAndSphereInvalid</code>: <code>World w(2)</code>, box <code>{4,4}-{6,6}</code>, sphere <code>{8,8}</code> r=1. <code>(5,5)</code> and <code>(8,8.5)</code> invalid; <code>(1,1)</code> valid; <code>(4,5)</code> (on face) invalid.</li>
+<li><code>World.ThinWallCrossingDetected</code>: box <code>{5,0}-{5.001,10}</code>; <code>is_motion_valid((1,5),(9,5))</code> false; <code>is_valid</code> of both endpoints true.</li>
+<li><code>World.ZeroLengthMotionMatchesPointCheck</code>: for <code>(5,5)</code> and <code>(1,1)</code>, <code>is_motion_valid(p,p) == is_valid(p)</code>.</li>
+<li><code>World.GrazingFaceCollides</code>: box <code>{4,4}-{6,6}</code>; segment <code>(4,0)→(4,10)</code> invalid; <code>(3.999,0)→(3.999,10)</code> valid.</li>
+<li><code>World.SegmentMissesSphere</code>: sphere <code>{5,5}</code> r=1; <code>(0,7)→(10,7)</code> valid; <code>(0,5.5)→(10,5.5)</code> invalid.</li>
+<li><code>World.ExtraCoordsIgnoredShortStateInvalid</code>: <code>World(2)</code>, box <code>{4,4}-{6,6}</code>; <code>(1,1,3.0)</code> valid, <code>(5,5,0.0)</code> invalid, <code>State{{1.0}}</code> invalid, motion with a 1-D endpoint invalid.</li>
+<li><code>World.ConstructionRejectsBadInput</code>: <code>EXPECT_THROW</code> <code>std::invalid_argument</code> for <code>World(0)</code>, box with wrong dim, box with <code>low &gt; high</code>, sphere with wrong dim, negative radius.</li>
+<li><code>World.HashIdentityAndSensitivity</code>: two identically built worlds → equal hash; changing a radius by 1e-12 → different; empty <code>World(2)</code> vs <code>World(3)</code> → different; same obstacles in a different order → different (documented: order is part of identity).</li>
+<li><code>World.SolveUsesWorldHashAndIsDeterministic</code>: R³ <code>RealVectorSpace {0,0,0}-{10,10,10}</code>, <code>World(3)</code> with box <code>{4,0,0}-{6,8,10}</code>; <code>solve(RRTConnect, (1,1,1), (9,1,1), ...)</code> twice → <code>kSolved</code>, equal digests, every consecutive path pair passes <code>world.is_motion_valid</code>; a second world with an extra sphere gives a different <code>input_digest</code>; a caller-set <code>params.env_hash = 99</code> is overridden (digest equals the run with <code>env_hash = 0</code>).</li>
+<li><code>World.StartInObstacleIsInvalid</code>: start <code>(5,5)</code> inside a box → <code>kInvalid</code>, <code>input_digest != 0</code>.</li>
+<li>[ ] <strong>Step 2: Run</strong> <code>cmake --build --preset release &amp;&amp; ctest --preset release -R test_world</code> → FAIL (does not compile: <code>detplan/world.hpp</code> missing).</li>
+<li>[ ] <strong>Step 3: Implement</strong> <code>World</code> and <code>solve()</code> in <code>src/collision/world.cpp</code>.</li>
+<li>Constructor and <code>add_*</code> validate and throw <code>std::invalid_argument</code> (Global Constraints).</li>
+<li><code>is_valid</code>: <code>s.dim() &lt; dim_</code> → false; else false if inside any box (<code>low ≤ p ≤ high</code> on every axis) or sphere (<code>|p−c|² ≤ r²</code>).</li>
+<li><code>is_motion_valid</code>: either endpoint shorter than <code>dim_</code> → false. Box, slab test over <code>t ∈ [0,1]</code> with <code>d = b−a</code>:
+    <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>tmin = 0, tmax = 1
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>for each axis i:
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  if d_i == 0: if a_i &lt; low_i or a_i &gt; high_i: no hit; else continue
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  t1 = (low_i − a_i)/d_i, t2 = (high_i − a_i)/d_i; order so t1 ≤ t2
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  tmin = max(tmin, t1); tmax = min(tmax, t2); if tmin &gt; tmax: no hit
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>hit
+</code></pre></div>
+    Sphere, closest point: <code>f = a−c</code>; <code>t = dd == 0 ? 0 : clamp(−(f·d)/(d·d), 0, 1)</code>; hit if <code>|f + t·d|² ≤ r²</code>. Accumulate dot products in axis order.</li>
+<li><code>hash()</code>: <code>hash::fnv1a</code> over, in order: <code>le64(dim)</code>; then each obstacle in insertion order as <code>le64(kind)</code> (box = 1, sphere = 2) followed by its doubles as <code>le64</code> of the IEEE-754 bit pattern (<code>std::memcpy</code> into <code>uint64_t</code>): box <code>low[0..dim) high[0..dim)</code>, sphere <code>center[0..dim) radius</code>. Reuse <code>hash::append_le64</code>.</li>
+<li><code>solve()</code>: copy params, set <code>env_hash = world.hash()</code>, call <code>planner.solve</code> with lambdas capturing <code>world</code> by reference.</li>
+<li>[ ] <strong>Step 4: Run</strong> the Verification block → all green, including the 3 untouched golden digests.</li>
+<li>[ ] <strong>Step 5: Thermocode review</strong> of the diff; fix structural findings.</li>
+<li>[ ] <strong>Step 6: Commit:</strong> <code>feat: native World with exact motion checks</code></li>
+</ul>
+<hr />
+<h3 id="task-3-golden-3d-world-scene-world-in-python">Task 3: Golden 3D world scene + <code>World</code> in Python</h3>
+<p><strong>Files:</strong>
+- Modify: <code>tests/test_golden_master.cpp</code>, <code>bindings/python_bindings.cpp</code>, <code>bindings/test_bindings.py</code></p>
+<p><strong>Interfaces:</strong>
+- Consumes: <code>World</code>, <code>detplan::solve</code> (Task 2).
+- Produces: Python <code>dp.World(dim)</code> with <code>add_box</code>, <code>add_sphere</code>, <code>dim</code>, <code>is_valid</code>, <code>is_motion_valid</code>, <code>hash</code>; <code>planner.solve(start, goal, space, world, params)</code> overload on both bound planners.</p>
+<ul>
+<li>[ ] <strong>Step 1:</strong> Add <code>GoldenMaster.RRTConnectR3World</code>: the scene from <code>World.SolveUsesWorldHashAndIsDeterministic</code> (seed 7, <code>max_samples</code> 5000), checked via <code>check("rrt_connect_r3_world", ...)</code>. Placeholder constants; run with <code>GOLDEN_DUMP=1 ./build/tests/test_golden_master</code>, paste the printed digests, re-run → PASS. The CI T2 job now compares this scene across all toolchains with no workflow change.</li>
+<li>[ ] <strong>Step 2: Commit:</strong> <code>test: golden digest for a 3D World scene</code></li>
+<li>[ ] <strong>Step 3:</strong> Extend <code>test_bindings.py</code>: build the same world in Python, <code>RRTConnect().solve(start, goal, space, world, params)</code> → equals the new C++ golden digests; <code>dp.World(0)</code> raises <code>ValueError</code>.</li>
+<li>[ ] <strong>Step 4:</strong> Bind <code>World</code> (<code>nb::class_&lt;World&gt;</code>), and add the <code>World</code> overload of <code>solve</code> inside the existing <code>bind_planner</code> lambda (calls <code>detplan::solve(self, ...)</code>). Run the Python verification → PASS.</li>
+<li>[ ] <strong>Step 5: Thermocode review</strong>, then commit: <code>feat(py): bind World</code></li>
+</ul>
+<hr />
+<h3 id="task-4-deterministic-shortcut">Task 4: Deterministic <code>shortcut()</code></h3>
+<p><strong>Files:</strong>
+- Create: <code>include/detplan/shortcut.hpp</code>, <code>src/planners/shortcut.cpp</code>, <code>tests/test_shortcut.cpp</code>
+- Modify: <code>src/CMakeLists.txt</code>, <code>tests/CMakeLists.txt</code></p>
+<p><strong>Interfaces:</strong>
+- Produces:
+  <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">// Greedy deterministic shortcut. Returns `result` unchanged unless it is kSolved</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1">// with &gt;= 3 waypoints. Recomputes path, cost (sum of space.distance) and</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1">// solution_digest (params quanta, space.angle_start_index()); keeps input_digest;</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1">// adds its motion checks to stats.collision_checks.</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">PlanResult</span><span class="w"> </span><span class="nf">shortcut</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">PlanResult</span><span class="o">&amp;</span><span class="w"> </span><span class="n">result</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">StateSpace</span><span class="o">&amp;</span><span class="w"> </span><span class="n">space</span><span class="p">,</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">                    </span><span class="k">const</span><span class="w"> </span><span class="n">MotionValidityFn</span><span class="o">&amp;</span><span class="w"> </span><span class="n">is_motion_valid</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">PlannerParams</span><span class="o">&amp;</span><span class="w"> </span><span class="n">params</span><span class="p">);</span>
+</code></pre></div></p>
+<ul>
+<li>[ ] <strong>Step 1: Write the failing tests</strong> in <code>tests/test_shortcut.cpp</code> (use <code>World</code> from Task 2 for the scenes):</li>
+<li><code>Shortcut.EmptyWorldCollapsesToStraightLine</code>: R², empty <code>World(2)</code>, RRT <code>(1,1)→(9,9)</code> → shortcut path is exactly <code>{start, goal}</code>, cost <code>== space.distance(start, goal)</code>.</li>
+<li><code>Shortcut.ObstacleSceneShorterAndValid</code>: R², box <code>{4,4}-{6,6}</code>, RRT seed 42 → same endpoints, <code>path.size() &lt;=</code> original, <code>cost &lt;=</code> original, every segment passes <code>world.is_motion_valid</code>, <code>input_digest</code> unchanged, <code>solution_digest == hash::compute_solution_digest(path, 1e-3, 1e-3, 2)</code>.</li>
+<li><code>Shortcut.Deterministic</code>: two shortcuts of the same result → identical <code>solution_digest</code>.</li>
+<li><code>Shortcut.NonSolvedUnchanged</code>: a <code>kTimeout</code> result (<code>max_samples = 1</code>, walled-off goal) and a 2-waypoint solved result are returned with identical path and digests.</li>
+<li><code>Shortcut.WorksOnDPRMStar</code>: same obstacle scene via <code>DPRMStar</code> → valid, <code>cost &lt;=</code> original.</li>
+<li>[ ] <strong>Step 2: Run</strong> → FAIL (header missing).</li>
+<li>[ ] <strong>Step 3: Implement</strong> in <code>src/planners/shortcut.cpp</code>. Greedy farthest-reachable pull; original consecutive segments are known valid, so <code>j = i+1</code> needs no check:
+  <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>out = [p0]; i = 0
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>while i &lt; n−1:
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  j = n−1
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>  while j &gt; i+1 and !is_motion_valid(p_i, p_j): j−−   // count each check
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>  out.push(p_j); i = j
+</code></pre></div>
+  Mark it <code>// ponytail: O(n^2) motion checks worst case; switch to randomized/partial shortcutting if paths get long.</code></li>
+<li>[ ] <strong>Step 4: Run</strong> the Verification block → green.</li>
+<li>[ ] <strong>Step 5: Thermocode review</strong>, then commit: <code>feat: deterministic greedy path shortcut</code></li>
+</ul>
+<hr />
+<h3 id="task-5-7-dof-arm-example-mujoco-shortcut-in-python">Task 5: 7-DOF arm example (MuJoCo) + <code>shortcut</code> in Python</h3>
+<p><strong>Files:</strong>
+- Create: <code>examples/plan_arm_mujoco.py</code>
+- Modify: <code>bindings/python_bindings.cpp</code>, <code>bindings/test_bindings.py</code>, <code>.github/workflows/ci.yml</code> (extras job)</p>
+<p><strong>Interfaces:</strong>
+- Consumes: <code>shortcut</code> (Task 4).
+- Produces: Python <code>dp.shortcut(result, space, is_motion_valid, params)</code>.</p>
+<ul>
+<li>[ ] <strong>Step 1:</strong> Bind <code>shortcut</code> as a module function; add a <code>test_bindings.py</code> assertion that shortcutting the golden RRT result keeps <code>input_digest</code> and does not increase <code>cost</code>. Commit: <code>feat(py): bind shortcut</code></li>
+<li>[ ] <strong>Step 2:</strong> Write <code>examples/plan_arm_mujoco.py</code>: an inline MJCF 7-joint capsule arm (no model download) with finite joint ranges and one box obstacle. <code>is_valid</code> sets <code>qpos</code>, runs <code>mj_kinematics</code> + <code>mj_collision</code>, returns <code>data.ncon == 0</code>. <code>is_motion_valid</code> checks interpolated configs at ≤ 0.05 rad max-joint spacing. Plan with <code>RRTConnect</code> over <code>RealVectorSpace</code> built from the joint ranges, then <code>shortcut</code>. Asserts: start and goal valid, <code>SOLVED</code>, two solves give equal digests, shortcut path no longer than the raw one and every segment valid. Prints both digests and waypoint counts.</li>
+<li>[ ] <strong>Step 3:</strong> CI extras job: <code>pip install mujoco</code>, then <code>PYTHONPATH=build-extras/bindings python examples/plan_arm_mujoco.py</code>.</li>
+<li>[ ] <strong>Step 4:</strong> Run the Python verification block and the example locally → green. Commit: <code>docs(examples): 7-DOF arm planning with MuJoCo</code></li>
+</ul>
+<hr />
+<h3 id="task-6-calltrace-locate-where-two-runs-diverged">Task 6: <code>CallTrace</code> — locate where two runs diverged</h3>
+<p><strong>Files:</strong>
+- Create: <code>include/detplan/trace.hpp</code>, <code>src/trace/call_trace.cpp</code>, <code>tests/test_call_trace.cpp</code>
+- Modify: <code>src/CMakeLists.txt</code>, <code>tests/CMakeLists.txt</code></p>
+<p><strong>Interfaces:</strong>
+- Produces:
+  <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">struct</span><span class="w"> </span><span class="nc">TraceEntry</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">input</span><span class="p">;</span><span class="w">   </span><span class="c1">// FNV-1a: kind byte (1 = state, 2 = motion) + exact IEEE bits of the state(s)</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="kt">bool</span><span class="w">          </span><span class="n">result</span><span class="p">;</span><span class="w">  </span><span class="c1">// what the user's callback returned</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="p">};</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">class</span><span class="w"> </span><span class="nc">CallTrace</span><span class="w"> </span><span class="p">{</span><span class="w">  </span><span class="c1">// non-copyable, non-movable: wrapped callbacks capture `this`</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w"> </span><span class="k">public</span><span class="o">:</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span><span class="n">ValidityFn</span><span class="w">       </span><span class="n">wrap_valid</span><span class="p">(</span><span class="n">ValidityFn</span><span class="w"> </span><span class="n">f</span><span class="p">);</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">  </span><span class="n">MotionValidityFn</span><span class="w"> </span><span class="nf">wrap_motion</span><span class="p">(</span><span class="n">MotionValidityFn</span><span class="w"> </span><span class="n">f</span><span class="p">);</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">TraceEntry</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">entries</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="p">};</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1">// First index where a and b differ (input or result); the shorter length if one</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="c1">// is a strict prefix of the other; nullopt if identical.</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="n">std</span><span class="o">::</span><span class="n">optional</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="kt">size_t</span><span class="o">&gt;</span><span class="w"> </span><span class="n">first_divergence</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">TraceEntry</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">a</span><span class="p">,</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">                                            </span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">TraceEntry</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">b</span><span class="p">);</span>
+</code></pre></div></p>
+<ul>
+<li>[ ] <strong>Step 1: Write the failing tests</strong> in <code>tests/test_call_trace.cpp</code> (golden RRT R² scene):</li>
+<li><code>CallTrace.RecordingDoesNotChangeResult</code>: wrapped solve digests == unwrapped digests; <code>entries()</code> non-empty.</li>
+<li><code>CallTrace.IdenticalRunsDoNotDiverge</code>: two traced runs → <code>first_divergence == std::nullopt</code>.</li>
+<li><code>CallTrace.FlakyCheckerLocated</code>: run B's motion checker flips its answer on its 50th call → <code>first_divergence</code> returns some <code>k</code> with <code>a[k].input == b[k].input</code> and <code>a[k].result != b[k].result</code>.</li>
+<li><code>CallTrace.PrefixDiverges</code>: <code>a = {e1, e2}</code>, <code>b = {e1}</code> → <code>1</code>.</li>
+<li>[ ] <strong>Step 2: Run</strong> → FAIL (header missing).</li>
+<li>[ ] <strong>Step 3: Implement</strong> in <code>src/trace/call_trace.cpp</code>; hash with <code>hash::fnv1a</code> + <code>append_le64</code> over <code>std::memcpy</code>'d bits.</li>
+<li>[ ] <strong>Step 4: Run</strong> the Verification block → green.</li>
+<li>[ ] <strong>Step 5: Thermocode review</strong>, then commit: <code>feat: CallTrace to locate run divergence</code></li>
+</ul>
+<hr />
+<h3 id="task-7-calltrace-in-python">Task 7: <code>CallTrace</code> in Python</h3>
+<p><strong>Files:</strong>
+- Modify: <code>bindings/python_bindings.cpp</code>, <code>bindings/test_bindings.py</code></p>
+<ul>
+<li>[ ] <strong>Step 1:</strong> Test: a Python <code>free</code>/<code>motion</code> pair wrapped by <code>dp.CallTrace</code> reproduces the golden digests; a second run with a checker that flips on call 50 gives <code>dp.first_divergence(a.entries(), b.entries()) == k</code> with matching inputs at <code>k</code>.</li>
+<li>[ ] <strong>Step 2:</strong> Bind <code>TraceEntry</code> (read-only <code>input</code>, <code>result</code>), <code>CallTrace</code> (<code>wrap_valid</code> / <code>wrap_motion</code> with <code>nb::keep_alive&lt;0, 1&gt;()</code> so the returned callable keeps the trace alive), and <code>first_divergence</code>. Run the Python verification → PASS.</li>
+<li>[ ] <strong>Step 3: Thermocode review</strong>, then commit: <code>feat(py): bind CallTrace</code></li>
+</ul>
+<hr />
+<h2 id="done-when">Done when</h2>
+<p>All 7 tasks are committed on <code>feat/usefulness</code>, CI is green on every cell (including the T2 comparison, which now covers the 3D World scene), and a final commit <code>docs: changelog for World, shortcut, CallTrace</code> adds them and the arm example to <code>CHANGELOG.md</code> <code>[Unreleased]</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
