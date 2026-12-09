@@ -1,24 +1,12 @@
 #include "kd_tree.hpp"
+
+#include "../spaces/angle.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <limits>
 
 namespace detplan::nn {
-namespace {
-
-// Literal (not M_PI): bit-identical everywhere, no -Wpedantic surprise.
-constexpr double kPi    = 3.14159265358979323846;
-constexpr double kTwoPi = 6.28318530717958647692;
-
-// Wrap a signed difference to [-pi, pi). std::fmod is exact (IEEE remainder),
-// so this is bit-stable and matches SE2Space's metric.
-double wrap_diff(double d) {
-  double r = std::fmod(d + kPi, kTwoPi);  // (-2pi, 2pi)
-  if (r < 0.0) r += kTwoPi;               // [0, 2pi)
-  return r - kPi;                         // [-pi, pi)
-}
-
-}  // namespace
 
 KdTree::KdTree(std::size_t dim, std::size_t angle_start_index, double angular_weight)
     : dim_(dim), angle_start_(angle_start_index), angular_weight_(angular_weight) {}
@@ -29,7 +17,7 @@ double KdTree::dist_sq(const State& a, const State& b) const {
   for (std::size_t i = 0; i < dim_; ++i) {
     double d = a.values[i] - b.values[i];
     if (i >= angle_start_) {
-      d = wrap_diff(d);  // geodesic on SO(2) axes
+      d = wrap_angle(d);  // geodesic on SO(2) axes
       sum += angular_weight_ * (d * d);
     } else {
       sum += d * d;

@@ -1,15 +1,32 @@
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/function.h>
+#include <nanobind/stl/optional.h>
 #include <nanobind/stl/vector.h>
 
 #include <detplan/dprm_star.hpp>
 #include <detplan/real_vector_space.hpp>
+#include <detplan/reeds_shepp_space.hpp>
 #include <detplan/rrt_connect.hpp>
 #include <detplan/se2_space.hpp>
+#include <detplan/shortcut.hpp>
+#include <detplan/trace.hpp>
+#include <detplan/trajectory.hpp>
 #include <detplan/version.hpp>
+#include <detplan/world.hpp>
 
 namespace nb = nanobind;
 using namespace detplan;
+
+namespace {
+// A callable from CallTrace::wrap_* records into the trace, so it must keep the
+// trace's Python object alive. nb::keep_alive can't: functions aren't weak-referenceable.
+template <typename Fn>
+Fn holding_trace(CallTrace& trace, Fn fn) {
+  return [keep = nb::find(&trace), fn = std::move(fn)](const auto&... args) {
+    return fn(args...);
+  };
+}
+}  // namespace
 
 NB_MODULE(detplan, m) {
   m.doc()               = "Deterministic sampling-based motion planning";
@@ -63,11 +80,34 @@ NB_MODULE(detplan, m) {
       .def_ro("solution_digest", &PlanResult::solution_digest)
       .def_ro("stats", &PlanResult::stats);
 
-  nb::class_<StateSpace>(m, "StateSpace");
+  nb::class_<StateSpace>(m, "StateSpace")
+      .def("distance", &StateSpace::distance, nb::arg("a"), nb::arg("b"))
+      .def("interpolate", &StateSpace::interpolate, nb::arg("a"), nb::arg("b"),
+           nb::arg("t"))
+      .def("motion_polyline", &StateSpace::motion_polyline, nb::arg("a"), nb::arg("b"));
   nb::class_<RealVectorSpace, StateSpace>(m, "RealVectorSpace").def(nb::init<Bounds>());
   nb::class_<SE2Space, StateSpace>(m, "SE2Space")
       .def(nb::init<Bounds, double>(), nb::arg("bounds"),
            nb::arg("angular_weight") = 1.0);
+  nb::class_<ReedsSheppSpace, StateSpace>(m, "ReedsSheppSpace")
+      .def(nb::init<Bounds, double, double>(), nb::arg("bounds"),
+           nb::arg("turning_radius"), nb::arg("chord_tolerance") = 1e-3);
+
+  nb::class_<World>(m, "World")
+      .def(nb::init<std::size_t>(), nb::arg("dim"))
+      .def("add_box", &World::add_box, nb::arg("low"), nb::arg("high"))
+      .def("add_sphere", &World::add_sphere, nb::arg("center"), nb::arg("radius"))
+      .def("dim", &World::dim)
+      .def("is_valid", &World::is_valid, nb::arg("s"))
+      .def("is_motion_valid",
+           nb::overload_cast<const State&, const State&>(&World::is_motion_valid,
+                                                         nb::const_),
+           nb::arg("a"), nb::arg("b"))
+      .def("is_motion_valid",
+           nb::overload_cast<const StateSpace&, const State&, const State&>(
+               &World::is_motion_valid, nb::const_),
+           nb::arg("space"), nb::arg("a"), nb::arg("b"))
+      .def("hash", &World::hash);
 
   const auto bind_planner = [&m](auto tag, const char* name) {
     using P = decltype(tag);
@@ -81,8 +121,54 @@ NB_MODULE(detplan, m) {
               return self.solve(start, goal, space, is_valid, is_motion_valid, params);
             },
             nb::arg("start"), nb::arg("goal"), nb::arg("space"), nb::arg("is_valid"),
-            nb::arg("is_motion_valid"), nb::arg("params"));
+            nb::arg("is_motion_valid"), nb::arg("params"))
+        .def(
+            "solve",
+            [](P& self, const State& start, const State& goal, const StateSpace& space,
+               const World& world, const PlannerParams& params) {
+              return detplan::solve(self, start, goal, space, world, params);
+            },
+            nb::arg("start"), nb::arg("goal"), nb::arg("space"), nb::arg("world"),
+            nb::arg("params"));
   };
   bind_planner(RRTConnect{}, "RRTConnect");
   bind_planner(DPRMStar{}, "DPRMStar");
+
+  m.def("shortcut",
+        nb::overload_cast<const PlanResult&, const StateSpace&, const MotionValidityFn&,
+                          const PlannerParams&>(&shortcut),
+        nb::arg("result"), nb::arg("space"), nb::arg("is_motion_valid"),
+        nb::arg("params"));
+  m.def("shortcut",
+        nb::overload_cast<const PlanResult&, const StateSpace&, const World&,
+                          const PlannerParams&>(&shortcut),
+        nb::arg("result"), nb::arg("space"), nb::arg("world"), nb::arg("params"));
+
+  nb::class_<TraceEntry>(m, "TraceEntry")
+      .def_ro("input", &TraceEntry::input)
+      .def_ro("result", &TraceEntry::result);
+  nb::class_<CallTrace>(m, "CallTrace")
+      .def(nb::init<>())
+      .def(
+          "wrap_valid",
+          [](CallTrace& self, ValidityFn f) {
+            return holding_trace(self, self.wrap_valid(std::move(f)));
+          },
+          nb::arg("f"))
+      .def(
+          "wrap_motion",
+          [](CallTrace& self, MotionValidityFn f) {
+            return holding_trace(self, self.wrap_motion(std::move(f)));
+          },
+          nb::arg("f"))
+      .def("entries", &CallTrace::entries);
+  m.def("first_divergence", &first_divergence, nb::arg("a"), nb::arg("b"));
+
+  nb::class_<Trajectory>(m, "Trajectory")
+      .def(nb::init<std::vector<State>, std::vector<double>, std::vector<double>>(),
+           nb::arg("path"), nb::arg("max_velocity"), nb::arg("max_acceleration"))
+      .def("duration", &Trajectory::duration)
+      .def("waypoint_times", &Trajectory::waypoint_times)
+      .def("position", &Trajectory::position, nb::arg("t"))
+      .def("velocity", &Trajectory::velocity, nb::arg("t"));
 }

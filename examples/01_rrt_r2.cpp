@@ -2,27 +2,18 @@
 // Run it twice -- the digests (and every waypoint) are identical.
 #include <detplan/real_vector_space.hpp>
 #include <detplan/rrt_connect.hpp>
+#include <detplan/world.hpp>
 
 #include <cstdio>
 
 using namespace detplan;
 
 int main() {
-  // 10x10 arena, 2x2 obstacle in the centre.
+  // 10x10 arena, 2x2 obstacle in the centre. World checks collisions exactly
+  // and sets params.env_hash from its contents.
   RealVectorSpace space(Bounds{{0.0, 0.0}, {10.0, 10.0}});
-
-  ValidityFn is_valid = [](const State& s) {
-    return !(s[0] >= 4.0 && s[0] <= 6.0 && s[1] >= 4.0 && s[1] <= 6.0);
-  };
-  // Edge checker: sample the segment. Must itself be deterministic.
-  MotionValidityFn motion_valid = [&](const State& a, const State& b) {
-    for (int i = 0; i <= 32; ++i) {
-      State m;
-      m.values = {a[0] + (b[0] - a[0]) * i / 32.0, a[1] + (b[1] - a[1]) * i / 32.0};
-      if (!is_valid(m)) return false;
-    }
-    return true;
-  };
+  World           world(2);
+  world.add_box({4.0, 4.0}, {6.0, 6.0});
 
   PlannerParams params;
   params.seed        = 42;
@@ -32,7 +23,7 @@ int main() {
   State goal{{9.0, 9.0}};
 
   RRTConnect       planner;
-  const PlanResult r = planner.solve(start, goal, space, is_valid, motion_valid, params);
+  const PlanResult r = solve(planner, start, goal, space, world, params);
 
   if (r.status != Status::kSolved) {
     std::printf("no path found\n");

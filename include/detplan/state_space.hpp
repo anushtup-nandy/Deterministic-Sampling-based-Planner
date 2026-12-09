@@ -2,6 +2,7 @@
 
 #include <detplan/state.hpp>
 #include <cstdint>
+#include <vector>
 
 /*
  * id() feeds input_digest and each conrete state space returns a compile time constant
@@ -26,6 +27,14 @@ class StateSpace {
 
   // Weight applied to squared angular differences in the metric.
   virtual double angular_weight() const { return 1.0; }
+
+  // Vertices strictly between a and b of a polyline a -> ... -> b that follows
+  // the motion from a to b closely enough for collision checking. Empty: the
+  // position moves along the straight segment a -> b.
+  virtual std::vector<State> motion_polyline(const State& /*a*/,
+                                             const State& /*b*/) const {
+    return {};
+  }
 };
 
 }  // namespace detplan

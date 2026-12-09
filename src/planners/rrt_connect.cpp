@@ -101,14 +101,10 @@ PlanResult RRTConnect::solve(const State& start, const State& goal,
     return space.interpolate(from, to, params.step_size / d);
   };
 
-  // Extend `tree` one step toward q. On success records the new node index.
-  const auto extend = [&](Tree& tree, const State& q,
-                          std::size_t& out_index) -> ExtendResult {
-    nn::KdTree::Neighbour near{};
-    if (!tree.nn.nearest(q, near)) return ExtendResult::kTrapped;
-    ++result.stats.nn_queries;
-
-    const State& q_near  = tree.verts[near.index];
+  // Step `tree` from node `from` toward q. On success records the new node index.
+  const auto step = [&](Tree& tree, std::size_t from, const State& q,
+                        std::size_t& out_index) -> ExtendResult {
+    const State& q_near  = tree.verts[from];
     bool         reached = false;
     const State  q_new   = steer(q_near, q, reached);
 
@@ -116,17 +112,28 @@ PlanResult RRTConnect::solve(const State& start, const State& goal,
     if (!is_motion_valid(q_near, q_new)) return ExtendResult::kTrapped;
     ++result.stats.collision_checks;
     if (!is_valid(q_new)) return ExtendResult::kTrapped;
-    out_index = tree.add(q_new, near.index);
+    out_index = tree.add(q_new, from);
     return reached ? ExtendResult::kReached : ExtendResult::kAdvanced;
   };
 
-  // Repeatedly extend toward q until it is reached or extension is trapped.
+  // Extend `tree` one step toward q from its nearest node.
+  const auto extend = [&](Tree& tree, const State& q,
+                          std::size_t& out_index) -> ExtendResult {
+    nn::KdTree::Neighbour near{};
+    if (!tree.nn.nearest(q, near)) return ExtendResult::kTrapped;
+    ++result.stats.nn_queries;
+    return step(tree, near.index, q, out_index);
+  };
+
+  // Extend toward q, then keep stepping from the newest node until q is reached
+  // or a step is blocked. Each step cuts space.distance to q by step_size, so
+  // this ends even where the nearest-neighbour metric is only a heuristic for
+  // that distance (Reeds-Shepp: re-querying the nearest node could return the
+  // same node forever). Where the two agree, the newest node is the nearest.
   const auto connect = [&](Tree& tree, const State& q,
                            std::size_t& out_index) -> ExtendResult {
-    ExtendResult s = ExtendResult::kAdvanced;
-    while (s == ExtendResult::kAdvanced) {
-      s = extend(tree, q, out_index);
-    }
+    ExtendResult s = extend(tree, q, out_index);
+    while (s == ExtendResult::kAdvanced) s = step(tree, out_index, q, out_index);
     return s;
   };
 

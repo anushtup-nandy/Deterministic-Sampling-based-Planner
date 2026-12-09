@@ -13,10 +13,21 @@ add_library(detplan STATIC
     # State spaces.
     spaces/real_vector_space.cpp
     spaces/se2_space.cpp
+    spaces/reeds_shepp_space.cpp
 
     # Planners.
     planners/rrt_connect.cpp
     planners/dprm_star.cpp
+    planners/shortcut.cpp
+
+    # Collision — native World (boxes + spheres).
+    collision/world.cpp
+
+    # Diagnostics — callback call traces.
+    trace/call_trace.cpp
+
+    # Timing — rest-to-rest trajectories along a path.
+    trajectory/trajectory.cpp
 
     # Hashing — quantisation + digests.
     hash/quantise.cpp
